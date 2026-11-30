@@ -12,9 +12,9 @@ public enum PactKind {
     BLOOD("blood","Bộc Phát",
             1.85,1.0,1.0,1.0,0),
     HUNGER("hunger","Trường Hiệu",
-            1.0,1.0,2.0,1.0,0),
+            1.20,1.25,2.0,1.0,0),
     EXPERIENCE("experience","Viễn Vực",
-            1.0,2.1,1.0,1.0,0),
+            1.15,2.1,1.0,1.0,0),
     VOID("void","Ẩn Tầm",
             1.35,1.65,0.70,1.0,0),
     EMBER("ember","Quá Tải",
@@ -22,7 +22,7 @@ public enum PactKind {
     CRYSTAL("crystal","Phong Ấn",
             1.5,1.3,1.4,1.9,15),
     SKY("sky","Gia Tốc",
-            1.0,1.0,0.50,0.45,0);
+            1.20,1.25,0.50,0.45,0);
 
     public final String key,title;
     public final double potency,range,duration,cooldown;
