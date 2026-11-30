@@ -10,265 +10,190 @@ import net.minecraft.world.item.ItemStack;
 import vn.weakpowers.network.PowerStatePayload;
 
 /**
- * Exclusive build paths: up to three regular powers OR exactly one Gen.
- * All choices are validated on the server; clients never grant abilities.
+ * Maximum three permanent passive talents. A fourth distinct roll opens a
+ * server-authoritative replacement choice. No gene or active spell system.
  */
 public final class PowerState {
     public static final int MAX_NORMALS=3;
-    private static final String GENE="weakpowers.active.";
-    private static final String PENDING="weakpowers.pending.";
     private static final String OWNED="weakpowers.owned.";
-    private static final String WAIVER="weakpowers.waiver.";
-    private static final String LEGACY_GENE="weakpowers.supergene";
+    private static final String PENDING="weakpowers.pending.";
+    private static final String SHARD_ROLL="weakpowers.roll_from_fragments";
+    private static final String[] OBSOLETE_TAG_PREFIXES={
+        "weakpowers.active.", "weakpowers.waiver.", "weakpowers.vow."
+    };
     private PowerState(){}
 
-    private static String value(ServerPlayer p,String prefix){
+    private static String tagValue(ServerPlayer p,String prefix){
         for(String tag:p.getTags())if(tag.startsWith(prefix))
             return tag.substring(prefix.length());
         return "";
     }
-    private static void setOne(ServerPlayer p,String prefix,String id){
+    private static void setPending(ServerPlayer p,PowerKind kind,boolean fromShards){
         for(String tag:new ArrayList<>(p.getTags()))
-            if(tag.startsWith(prefix))p.removeTag(tag);
-        if(id!=null&&!id.isBlank())p.addTag(prefix+id);
+            if(tag.startsWith(PENDING)||tag.equals(SHARD_ROLL))p.removeTag(tag);
+        if(kind!=null){
+            p.addTag(PENDING+kind.id);
+            if(fromShards)p.addTag(SHARD_ROLL);
+        }
     }
-    private static void message(ServerPlayer p,String text){
-        p.displayClientMessage(Component.literal(text),false);
-    }
-    public static PowerKind active(ServerPlayer p){
-        PowerKind gene=PowerKind.byId(value(p,GENE));
-        return gene!=null&&gene.isGene()?gene:null;
+    private static void message(ServerPlayer p,String msg){
+        p.displayClientMessage(Component.literal(msg),false);
     }
     public static PowerKind pending(ServerPlayer p){
-        return PowerKind.byId(value(p,PENDING));
+        return PowerKind.byId(tagValue(p,PENDING));
     }
     public static boolean hasNormal(ServerPlayer p,PowerKind kind){
-        return kind!=null&&!kind.isGene()&&p.getTags().contains(OWNED+kind.id);
+        return kind!=null&&p.getTags().contains(OWNED+kind.id);
     }
     public static List<PowerKind> ownedNormals(ServerPlayer p){
-        List<PowerKind> result=new ArrayList<>();
+        List<PowerKind> talents=new ArrayList<>();
         for(PowerKind kind:PowerKind.GACHA_POOL)
-            if(hasNormal(p,kind))result.add(kind);
-        return result;
-    }
-    public static boolean hasAnyPower(ServerPlayer p){
-        return active(p)!=null||!ownedNormals(p).isEmpty();
-    }
-    public static int waivedCondition(ServerPlayer p,PowerKind kind){
-        if(kind==null||kind.isGene()||kind.isPassive())return -1;
-        String v=value(p,WAIVER+kind.id+".");
-        return "0".equals(v)?0:"1".equals(v)?1:"2".equals(v)?2:-1;
+            if(hasNormal(p,kind))talents.add(kind);
+        return talents;
     }
     private static int fragments(ServerPlayer p){
         int n=0;
         for(int i=0;i<p.getInventory().getContainerSize();i++){
-            ItemStack item=p.getInventory().getItem(i);
-            if(item.is(ModItems.FRAGMENT))n+=item.getCount();
+            ItemStack stack=p.getInventory().getItem(i);
+            if(stack.is(ModItems.FRAGMENT))n+=stack.getCount();
         }
         return n;
     }
-    private static boolean consumeFragment(ServerPlayer p){
-        if(fragments(p)==0)return false;
+    private static boolean spendFragments(ServerPlayer p,int amount){
+        if(fragments(p)<amount)return false;
         if(p.getAbilities().instabuild)return true;
-        for(int i=0;i<p.getInventory().getContainerSize();i++){
-            ItemStack item=p.getInventory().getItem(i);
-            if(item.is(ModItems.FRAGMENT)){item.shrink(1);return true;}
+        for(int i=0;i<p.getInventory().getContainerSize()&&amount>0;i++){
+            ItemStack stack=p.getInventory().getItem(i);
+            if(!stack.is(ModItems.FRAGMENT))continue;
+            int use=Math.min(amount,stack.getCount());
+            stack.shrink(use);amount-=use;
         }
-        return false;
+        return true;
     }
-    private static void give(ServerPlayer p,Item item){
-        if(item==null||p.getAbilities().instabuild)return;
-        ItemStack stack=new ItemStack(item);
+    private static void give(ServerPlayer p,Item item,int count){
+        if(count<=0||item==null||p.getAbilities().instabuild)return;
+        ItemStack stack=new ItemStack(item,count);
         if(!p.getInventory().add(stack))p.drop(stack,false);
     }
-    private static void clearNormals(ServerPlayer p){
-        for(String tag:new ArrayList<>(p.getTags()))
-            if(tag.startsWith(OWNED))p.removeTag(tag);
+    private static void rollbackPending(ServerPlayer p){
+        if(pending(p)==null)return;
+        if(p.getTags().contains(SHARD_ROLL))
+            give(p,ModItems.FRAGMENT,3);
+        else
+            give(p,ModItems.CORE,1);
+        setPending(p,null,false);
     }
 
-    /** A duplicate is one CURRENTLY owned, distinct from a reroll of a lost power. */
-    public static boolean gacha(ServerPlayer p){
+    /** No rarity tiers: uniform random roll over ALL niche abilities. */
+    private static boolean roll(ServerPlayer p,boolean fromShards){
         if(pending(p)!=null){
-            message(p,"§eGiải quyết lựa chọn năng lực đang chờ trong menu phím 1 trước.");
+            message(p,"§eBạn cần giải quyết dị năng chờ bằng phím 1 trước khi gacha.");
             return false;
         }
         PowerKind[] pool=PowerKind.GACHA_POOL;
-        PowerKind rolled=pool[p.getRandom().nextInt(pool.length)];
-        if(hasNormal(p,rolled)){
-            give(p,ModItems.FRAGMENT);
-            message(p,"§6Gacha trùng "+rolled.title+": nhận 1 Mảnh Dị Năng.");
-        }else if(active(p)==null&&ownedNormals(p).size()<MAX_NORMALS){
-            p.addTag(OWNED+rolled.id);
-            message(p,"§aNhận "+rolled.title+" ("+ownedNormals(p).size()+"/3).");
+        PowerKind result=pool[p.getRandom().nextInt(pool.length)];
+        if(hasNormal(p,result)){
+            give(p,ModItems.FRAGMENT,1);
+            message(p,"§6Gacha trùng "+result.title+": nhận 1 Mảnh Dị Năng.");
+        }else if(ownedNormals(p).size()<MAX_NORMALS){
+            p.addTag(OWNED+result.id);
+            message(p,"§aNhận nội tại "+result.title+" ("+ownedNormals(p).size()+"/3).");
         }else{
-            setOne(p,PENDING,rolled.id);
-            message(p,"§bRoll được "+rolled.title+". Nhấn 1 chọn dị năng bị thay hoặc giữ nguyên.");
+            setPending(p,result,fromShards);
+            message(p,"§bRoll được "+result.title+". Phím 1: chọn ô để thay hoặc nhận lại chi phí.");
         }
         return true;
     }
-
-    public static boolean installGene(ServerPlayer p,PowerKind candidate){
-        if(candidate==null||!candidate.isGene())return false;
-        if(pending(p)!=null){
-            message(p,"§eHãy quyết định năng lực chờ trước khi dùng Gen mới.");
-            return false;
-        }
-        if(active(p)==candidate){
-            message(p,"§eBạn đã trang bị Gen này.");
-            return false;
-        }
-        if(active(p)==null&&ownedNormals(p).isEmpty()){
-            setOne(p,GENE,candidate.id);
-            message(p,"§aĐã lắp "+candidate.title+" (chỉ có 1 Gen, không có dị năng thường).");
-        }else{
-            setOne(p,PENDING,candidate.id);
-            message(p,"§bGen mới: "+candidate.title+". Nhấn 1 để so sánh, quyết định thay.");
-        }
-        return true;
-    }
+    public static boolean gacha(ServerPlayer p){return roll(p,false);}
 
     /**
-     * On worlds upgraded from earlier mods:
-     * - inherited regular powers are capped at three (extra copies refunded in cores)
-     * - if a gene and regular powers coexist, keep regular powers, refund the gene item.
-     * - no old abilities disappear silently.
+     * Migration from v0.7.x: replace retired conditional spells and old
+     * equipped tiers with an equal number of core refunds where possible.
+     * Re-run safely: cleared tags are never refunded twice.
      */
-    public static void migrateLegacyGene(ServerPlayer p){
-        String oldActive=value(p,GENE);
-        PowerKind oldKind=PowerKind.byId(oldActive);
-        if(oldKind!=null){
-            if(oldKind.isGene())setOne(p,GENE,oldKind.id);
-            else {p.addTag(OWNED+oldKind.id);setOne(p,GENE,"");}
-        }else if(!oldActive.isBlank())setOne(p,GENE,"");
-        String oldPending=value(p,PENDING);
-        PowerKind oldCandidate=PowerKind.byId(oldPending);
-        if(oldCandidate!=null)setOne(p,PENDING,oldCandidate.id);
-        else if(!oldPending.isBlank())setOne(p,PENDING,"");
-        if(p.getTags().contains(LEGACY_GENE)){
-            p.removeTag(LEGACY_GENE);
-            if(active(p)==null&&ownedNormals(p).isEmpty())
-                setOne(p,GENE,PowerKind.GENE_GRAVITY.id);
-            else give(p,ModItems.GENE_GRAVITY);
+    public static void migrateLegacyData(ServerPlayer p){
+        int refund=0;
+        for(String tag:new ArrayList<>(p.getTags())){
+            if(tag.startsWith(OWNED)){
+                String id=tag.substring(OWNED.length());
+                if(PowerKind.byId(id)==null){p.removeTag(tag);refund++;}
+            }
+            for(String prefix:OBSOLETE_TAG_PREFIXES){
+                if(tag.startsWith(prefix)){
+                    p.removeTag(tag);
+                    if(prefix.equals("weakpowers.active."))refund++;
+                    break;
+                }
+            }
         }
-        for(String tag:new ArrayList<>(p.getTags()))if(tag.startsWith(OWNED)){
-            PowerKind kind=PowerKind.byId(tag.substring(OWNED.length()));
-            if(kind!=null&&kind.isGene())p.removeTag(tag);
+        if(p.getTags().contains("weakpowers.supergene")){
+            // Remove using scoreboard API; no old powers remain equipped.
+            p.removeTag("weakpowers.supergene");
+            refund++;
         }
-        List<PowerKind> current=ownedNormals(p);
-        int extras=Math.max(0,current.size()-MAX_NORMALS);
-        for(int i=MAX_NORMALS;i<current.size();i++){
-            p.removeTag(OWNED+current.get(i).id);
-            give(p,ModItems.CORE);
+        String pendingName=tagValue(p,PENDING);
+        if(!pendingName.isBlank()&&PowerKind.byId(pendingName)==null){
+            setPending(p,null,false);
+            refund++;
         }
-        if(extras>0)message(p,"§eGiới hạn mới: 3 dị năng. Đã hoàn trả "+extras+" Lõi Dị Năng cho ô dư.");
-        PowerKind gene=active(p);
-        if(gene!=null&&!ownedNormals(p).isEmpty()){
-            setOne(p,GENE,"");
-            give(p,ModItems.geneItem(gene));
-            message(p,"§eKhông thể dùng Gen và dị năng đồng thời. Gen đã trả vào túi đồ.");
+        if(p.getTags().contains(SHARD_ROLL)&&pending(p)==null)
+            p.removeTag(SHARD_ROLL);
+        List<PowerKind> owned=ownedNormals(p);
+        for(int i=MAX_NORMALS;i<owned.size();i++){
+            p.removeTag(OWNED+owned.get(i).id);
+            refund++;
         }
-    }
-
-    public static boolean useContract(ServerPlayer p,String key){
-        PactKind pact=PactKind.byKey(key);
-        if(pact==null)return false;
-        if(!hasAnyPower(p)){
-            message(p,"§cCần ít nhất một dị năng hoặc Gen để lập khế ước.");
-            return false;
+        if(refund>0){
+            give(p,ModItems.CORE,refund);
+            message(p,"§eCập nhật hệ dị năng mới: hoàn lại "+refund+" Lõi Dị Năng cho sức mạnh cũ.");
         }
-        if(!PowerEngine.canSign(p)){
-            message(p,"§eĐã có ràng buộc đang chờ.");
-            return false;
-        }
-        return PowerEngine.sign(p,pact);
     }
 
     public static void handleAction(ServerPlayer p,String action){
         if(action==null||action.length()>64)return;
-        if(action.startsWith("waive")&&action.contains(":")){
-            String[] parts=action.split(":",2);
-            int which;
-            try{which=Integer.parseInt(parts[0].substring(5));}
-            catch(NumberFormatException ignored){sendState(p);return;}
-            PowerKind kind=PowerKind.byId(parts[1]);
-            if(kind==null||kind.isGene()||kind.isPassive()||!hasNormal(p,kind))
-                message(p,"§cKhông có điều kiện nào có thể xóa.");
-            else if(which<0||which>2||(which==2&&!kind.hasThirdCondition()))
-                message(p,"§cĐiều kiện không tồn tại.");
-            else if(waivedCondition(p,kind)!=-1)
-                message(p,"§eDị năng này đã được xóa một điều kiện.");
-            else if(!consumeFragment(p))
-                message(p,"§cCần 1 Mảnh Dị Năng.");
-            else{
-                p.addTag(WAIVER+kind.id+"."+which);
-                message(p,"§aĐã xóa điều kiện "+(which+1)+" của "+kind.title+".");
-            }
-            sendState(p);return;
-        }
         if(action.startsWith("replace:")){
-            PowerKind candidate=pending(p),replaced=PowerKind.byId(action.substring(8));
-            if(candidate!=null&&!candidate.isGene()&&replaced!=null
-                    &&hasNormal(p,replaced)&&active(p)==null){
-                p.removeTag(OWNED+replaced.id);
-                p.addTag(OWNED+candidate.id);
-                setOne(p,PENDING,"");
-                message(p,"§aĐổi "+replaced.title+" → "+candidate.title+" (3/3).");
+            PowerKind newPower=pending(p);
+            PowerKind oldPower=PowerKind.byId(action.substring("replace:".length()));
+            if(newPower!=null&&oldPower!=null&&hasNormal(p,oldPower)
+                    &&ownedNormals(p).size()==MAX_NORMALS&&!hasNormal(p,newPower)){
+                p.removeTag(OWNED+oldPower.id);
+                p.addTag(OWNED+newPower.id);
+                setPending(p,null,false);
+                message(p,"§aĐã thay "+oldPower.title+" → "+newPower.title+".");
             }
-            sendState(p);return;
+            sendState(p);
+            return;
         }
         switch(action){
             case "info" -> {}
-            case "activate" -> PowerEngine.activateGene(p);
             case "keep" -> {
-                PowerKind next=pending(p);
-                if(next!=null){
-                    setOne(p,PENDING,"");
-                    if(next.isGene())give(p,ModItems.geneItem(next));
-                    message(p,"§aĐã giữ bộ năng lực hiện tại.");
+                if(pending(p)!=null){
+                    rollbackPending(p);
+                    message(p,"§aGiữ nguyên 3 dị năng. Đã hoàn trả chi phí gacha.");
                 }
             }
-            case "replace" -> {
-                PowerKind next=pending(p);
-                if(next!=null){
-                    if(next.isGene()){
-                        for(PowerKind normal:ownedNormals(p)){
-                            p.removeTag(OWNED+normal.id);
-                            give(p,ModItems.CORE);
-                        }
-                        PowerKind previous=active(p);
-                        setOne(p,GENE,next.id);
-                        if(previous!=null)give(p,ModItems.geneItem(previous));
-                        setOne(p,PENDING,"");
-                        message(p,"§aĐã lắp "+next.title+"; bộ dị năng cũ được hoàn trả bằng Lõi.");
-                    }else if(active(p)!=null){
-                        PowerKind previous=active(p);
-                        setOne(p,GENE,"");
-                        give(p,ModItems.geneItem(previous));
-                        p.addTag(OWNED+next.id);
-                        setOne(p,PENDING,"");
-                        message(p,"§aĐổi Gen sang "+next.title+"; Gen trả vào túi đồ.");
-                    }
+            case "reroll" -> {
+                if(pending(p)!=null){
+                    message(p,"§eGiải quyết dị năng đang chờ trước.");
+                }else if(spendFragments(p,3)){
+                    roll(p,true);
+                }else{
+                    message(p,"§cCần 3 Mảnh Dị Năng để gacha thêm.");
                 }
             }
             default -> {}
         }
         sendState(p);
     }
-
     public static void sendState(ServerPlayer p){
-        PowerKind gene=active(p),next=pending(p);
-        StringBuilder owned=new StringBuilder(),removed=new StringBuilder();
+        PowerKind next=pending(p);
+        StringBuilder owned=new StringBuilder();
         for(PowerKind kind:ownedNormals(p)){
             if(owned.length()>0)owned.append(",");
             owned.append(kind.id);
-            if(removed.length()>0)removed.append(",");
-            removed.append(kind.id).append(":").append(waivedCondition(p,kind));
         }
-        String data=(gene==null?"":gene.id)+"|"
-                +(next==null?"":next.id)+"|"+fragments(p)+"|"
-                +owned+"|"+removed+"|"
-                +PowerEngine.vowDescription(p)+"|"
-                +(gene==null?0:PowerEngine.remainingSeconds(p,gene));
-        ServerPlayNetworking.send(p,new PowerStatePayload(data));
+        String summary=(next==null?"":next.id)+"|"+fragments(p)+"|"
+                +owned+"|"+(p.getTags().contains(SHARD_ROLL)?"1":"0");
+        ServerPlayNetworking.send(p,new PowerStatePayload(summary));
     }
 }

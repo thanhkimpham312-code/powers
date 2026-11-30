@@ -24,17 +24,6 @@ import net.minecraft.world.level.Level;
 public final class ModItems {
     public static final Item CORE=register("power_core","core");
     public static final Item FRAGMENT=register("power_fragment","fragment");
-    public static final Item SUPERGENE=register("supergene","blank_gene");
-
-    public static final Item GENE_GRAVITY=register("gene_gravity","gene_gravity");
-    public static final Item GENE_TIME=register("gene_time","gene_time");
-    public static final Item GENE_TELEPORT=register("gene_teleport","gene_teleport");
-    public static final Item GENE_SPACE=register("gene_space","gene_space");
-    public static final Item GENE_FIRE=register("gene_fire","gene_fire");
-    public static final Item GENE_ICE=register("gene_ice","gene_ice");
-    public static final Item GENE_ELECTRIC=register("gene_electric","gene_electric");
-    public static final Item GENE_HEAL=register("gene_heal","gene_heal");
-
     public static final Item BLOOD_PACT=register("blood_pact","blood");
     public static final Item HUNGER_PACT=register("hunger_pact","hunger");
     public static final Item EXPERIENCE_PACT=register("experience_pact","experience");
@@ -44,100 +33,57 @@ public final class ModItems {
     public static final Item SKY_PACT=register("sky_pact","sky");
 
     private ModItems(){}
-    private static Item register(String id,String useType){
+    private static Item register(String id,String type){
         ResourceKey<Item> key=ResourceKey.create(Registries.ITEM,
                 Identifier.fromNamespaceAndPath(WeakPowersMod.MOD_ID,id));
         return Registry.register(BuiltInRegistries.ITEM,key,
-                new PowerItem(new Item.Properties().setId(key).stacksTo(16),useType));
-    }
-    public static Item geneItem(PowerKind gene) {
-        if(gene==null)return null;
-        return switch(gene){
-            case GENE_GRAVITY -> GENE_GRAVITY;
-            case GENE_TIME -> GENE_TIME;
-            case GENE_TELEPORT -> GENE_TELEPORT;
-            case GENE_SPACE -> GENE_SPACE;
-            case GENE_FIRE -> GENE_FIRE;
-            case GENE_ICE -> GENE_ICE;
-            case GENE_ELECTRIC -> GENE_ELECTRIC;
-            case GENE_HEAL -> GENE_HEAL;
-            default -> null;
-        };
+                new BuffItem(new Item.Properties().setId(key).stacksTo(16),type));
     }
     public static void initialize(){
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(entries->{
-            for(Item item:new Item[]{CORE,FRAGMENT,SUPERGENE,
-                    GENE_GRAVITY,GENE_TIME,GENE_TELEPORT,GENE_SPACE,
-                    GENE_FIRE,GENE_ICE,GENE_ELECTRIC,GENE_HEAL,
-                    BLOOD_PACT,HUNGER_PACT,EXPERIENCE_PACT,VOID_PACT,
-                    EMBER_PACT,CRYSTAL_PACT,SKY_PACT})entries.accept(item);
+            for(Item item:new Item[]{CORE,FRAGMENT,BLOOD_PACT,HUNGER_PACT,
+                    EXPERIENCE_PACT,VOID_PACT,EMBER_PACT,CRYSTAL_PACT,SKY_PACT})
+                entries.accept(item);
         });
     }
-    public static final class PowerItem extends Item {
+    public static final class BuffItem extends Item {
         private final String type;
-        public PowerItem(Properties properties,String type){
-            super(properties);this.type=type;
-        }
+        BuffItem(Properties props,String type){super(props);this.type=type;}
         @Override public InteractionResult use(Level level,Player user,InteractionHand hand){
-            if(user.isSpectator()||type.equals("fragment")||type.equals("blank_gene"))
-                return InteractionResult.PASS;
+            if(user.isSpectator()||type.equals("fragment"))return InteractionResult.PASS;
             if(level.isClientSide())return InteractionResult.SUCCESS;
-            if(!(user instanceof ServerPlayer p))return InteractionResult.PASS;
-
-            boolean worked;
-            if(type.equals("core"))worked=PowerState.gacha(p);
-            else if(type.startsWith("gene_")){
-                PowerKind gene=switch(type){
-                    case "gene_gravity" -> PowerKind.GENE_GRAVITY;
-                    case "gene_time" -> PowerKind.GENE_TIME;
-                    case "gene_teleport" -> PowerKind.GENE_TELEPORT;
-                    case "gene_space" -> PowerKind.GENE_SPACE;
-                    case "gene_fire" -> PowerKind.GENE_FIRE;
-                    case "gene_ice" -> PowerKind.GENE_ICE;
-                    case "gene_electric" -> PowerKind.GENE_ELECTRIC;
-                    case "gene_heal" -> PowerKind.GENE_HEAL;
-                    default -> null;
-                };
-                worked=PowerState.installGene(p,gene);
-            }else worked=PowerState.useContract(p,type);
-            if(worked&&!p.getAbilities().instabuild)p.getItemInHand(hand).shrink(1);
-            PowerState.sendState(p);
+            if(!(user instanceof ServerPlayer player))return InteractionResult.PASS;
+            boolean success;
+            if(type.equals("core"))success=PowerState.gacha(player);
+            else{
+                PactKind pact=PactKind.byKey(type);
+                success=pact!=null&&pact.activate(player);
+            }
+            if(success&&!player.getAbilities().instabuild)player.getItemInHand(hand).shrink(1);
+            PowerState.sendState(player);
             return InteractionResult.SUCCESS;
         }
         @Override public InteractionResult useOn(UseOnContext context){
-            Player p=context.getPlayer();
-            if(p==null||type.equals("fragment")||type.equals("blank_gene"))
-                return InteractionResult.PASS;
-            return use(context.getLevel(),p,context.getHand());
+            Player player=context.getPlayer();
+            if(player==null||type.equals("fragment"))return InteractionResult.PASS;
+            return use(context.getLevel(),player,context.getHand());
         }
         @Override public void appendHoverText(ItemStack stack,TooltipContext context,
-                TooltipDisplay display,Consumer<Component> tooltip,TooltipFlag flag){
-            super.appendHoverText(stack,context,display,tooltip,flag);
+                TooltipDisplay display,Consumer<Component> lines,TooltipFlag flag){
+            super.appendHoverText(stack,context,display,lines,flag);
             PactKind pact=PactKind.byKey(type);
             if(pact!=null){
-                tooltip.accept(Component.translatable("tooltip.weakpowers.pact."+type+".cost")
+                lines.accept(Component.translatable("tooltip.weakpowers.pact."+type+".reward")
+                        .withStyle(ChatFormatting.AQUA));
+                lines.accept(Component.translatable("tooltip.weakpowers.pact."+type+".cost")
                         .withStyle(ChatFormatting.RED));
-                tooltip.accept(Component.translatable("tooltip.weakpowers.pact."+type+".reward")
-                        .withStyle(ChatFormatting.AQUA));
-                tooltip.accept(Component.translatable("tooltip.weakpowers.pact.common")
-                        .withStyle(ChatFormatting.GRAY));
-                tooltip.accept(Component.translatable("tooltip.weakpowers.pact.use")
+                lines.accept(Component.translatable("tooltip.weakpowers.pact.use")
                         .withStyle(ChatFormatting.GOLD));
-            }else if(type.startsWith("gene_")){
-                tooltip.accept(Component.translatable("tooltip.weakpowers.gene."+type+".power")
-                        .withStyle(ChatFormatting.AQUA));
-                tooltip.accept(Component.translatable("tooltip.weakpowers.gene.exclusive")
-                        .withStyle(ChatFormatting.YELLOW));
-                tooltip.accept(Component.translatable("tooltip.weakpowers.gene.use")
-                        .withStyle(ChatFormatting.GOLD));
-            }else if(type.equals("blank_gene")){
-                tooltip.accept(Component.translatable("tooltip.weakpowers.gene.blank")
-                        .withStyle(ChatFormatting.GRAY));
             }else if(type.equals("core")){
-                tooltip.accept(Component.translatable("tooltip.weakpowers.core")
+                lines.accept(Component.translatable("tooltip.weakpowers.core")
                         .withStyle(ChatFormatting.AQUA));
             }else if(type.equals("fragment")){
-                tooltip.accept(Component.translatable("tooltip.weakpowers.fragment")
+                lines.accept(Component.translatable("tooltip.weakpowers.fragment")
                         .withStyle(ChatFormatting.AQUA));
             }
         }

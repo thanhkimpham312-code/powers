@@ -1,85 +1,90 @@
-# Siêu Năng Lực Siêu Yếu — v0.7.1
+# Siêu Năng Lực Siêu Yếu — v0.8.0
 
-Minecraft Java **1.21.11**, Fabric Loader + Fabric API. Chơi hoàn toàn một mình, không độ hiếm gacha, không boss mới.
+Minecraft Java **1.21.11**, Fabric Loader/Fabric API. **Bản này là một cuộc chuyển đổi hệ thống** so với v0.7.1.
 
-## 1. Hệ thống dị năng: chỉ 3 ô
+## Thiết kế mới
 
-**Lõi Dị Năng** (`/give @s weakpowers:power_core`) có xác suất ngang nhau cho **18 dị năng thường** (gồm kỹ thuật tình huống, thao túng môi trường và nội tại đặc thù).
+- **24 dị năng chính thức, toàn bộ là nội tại đặc thù**, không cần điều kiện kích hoạt, không hồi chiêu, không sử dụng phím G.
+- Người chơi chỉ sở hữu tối đa **3 dị năng**. Lõi Dị Năng gacha 1 trong 24 loại, **xác suất ngang nhau**, không phân độ hiếm.
+- Khi đang đủ 3 ô và roll một dị năng mới, **phím 1** mở menu so sánh 2 cột. Dùng ◀/▶ để chọn một trong 3 ô cần thay, chọn **THAY Ô NÀY** hoặc **GIỮ + HOÀN PHÍ**. Giữ sẽ hoàn trả đúng 1 Lõi Dị Năng đã dùng.
+- Roll trùng dị năng đang sở hữu nhận **1 Mảnh Dị Năng**. Tích **3 mảnh** có thể gacha thêm 1 lần từ nút trong menu phím 1. Nếu không thích kết quả, nút Giữ hoàn lại 3 mảnh. Mảnh không thể chế tạo.
+- **Gen Siêu Năng đã bị xóa hoàn toàn:** không còn vật phẩm, phôi, công thức, kỹ thuật, phím G hay giao diện Gen.
+- **7 Khế Ước Ràng Buộc trở thành 7 vật phẩm buff**, khác nhau rõ ràng. Chuột phải nhận buff **ngay lập tức**, đồng thời chịu một debuff chiến thuật. Không chờ kích hoạt dị năng và không tốn thêm tài nguyên ngoài vật phẩm khế ước.
+- Không thêm boss, không cần nhiều người, chơi hoàn toàn một mình.
 
-- Khi còn 0–2 dị năng, roll được dị năng mới thì tự thêm vào ô trống.
-- Khi **đủ 3 dị năng**, roll được dị năng mới sẽ mở trạng thái **chờ quyết định**. Nhấn **1**, dùng hai nút ◀/▶ để chọn **ô hiện tại** cần thay, xem hai năng lực cạnh nhau, rồi chọn **THAY Ô NÀY** hoặc **GIỮ 3 DỊ NĂNG**. Không mất dị năng khi chỉ mở menu.
-- Nếu roll trùng một dị năng **hiện đang sở hữu**, được **Mảnh Dị Năng** thay vì nhận thêm bản sao. Chỉ nhận mảnh qua gacha trùng, **không có công thức chế tạo**.
-- Một mảnh giúp xóa **vĩnh viễn một** điều kiện kích hoạt của một dị năng có điều kiện. Dị năng nội tại không có điều kiện nên không cần mảnh.
-- Người chơi không thể kích hoạt Gen khi đang sở hữu bất kỳ dị năng thường nào.
+## 24 dị năng nội tại trong pool gacha
 
-## 2. Gen Siêu Năng hoàn toàn loại trừ dị năng thường
-
-8 Gen vẫn là lựa chọn **ổn định, không cần điều kiện**, dùng phím **G**, có hồi chiêu tương đối ngắn: Trọng Lực, Dừng Thời Gian, Dịch Chuyển, Không Gian, Hỏa Năng, Băng Năng, Điện Năng, Tái Tạo.
-
-**Chỉ được trang bị một Gen hoặc tối đa ba dị năng thường — tuyệt đối không được cả hai.**
-
-- Chuột phải vào vật phẩm Gen khi chưa có sức mạnh: trang bị ngay.
-- Khi đã có dị năng thường hoặc Gen khác, Gen mới vào trạng thái chờ. Mở menu **1** để so sánh và xác nhận.
-- Chuyển từ 1–3 dị năng sang Gen: các dị năng bị thay được **hoàn trả bằng số Lõi Dị Năng tương ứng**, Gen mới được trang bị.
-- Chuyển từ Gen sang dị năng thường: vật phẩm Gen cũ được trả vào túi đồ.
-- Đổi Gen: vật phẩm Gen cũ được trả vào túi; nếu hủy đổi, Gen mới được trả lại.
-- Khi nâng cấp thế giới v0.6 trở về trước có hơn ba dị năng: giữ tối đa ba (theo thứ tự danh sách), các ô dư được hoàn trả Lõi; nếu vừa có Gen vừa có dị năng thì ưu tiên giữ dị năng và trả Gen dưới dạng vật phẩm. **Sao lưu world trước khi nâng cấp.**
-
-## 3. Dị năng đặc biệt vẫn tác động lên thế giới
-
-Đây **không chỉ là mod buff**. Các dị năng dưới đây vẫn có hiệu ứng ngoài thế giới thật:
-
-| Dị năng | Kỹ thuật tác động thế giới | Điều kiện |
-|---|---|---|
-| Lôi Điện Tụ Kích | **Gọi sét thật** vào quái gần nhất | Trời có giông; cầm Copper Ingot; đứng Copper Block |
-| Kết Giới Địa Thạch | **Dựng tường Stone Bricks 3×2** | Đứng trên Stone; cầm Shield; ít nhất 2 quái ở gần |
-| Băng Lộ | **Biến nước thành Frosted Ice** | Đứng Packed Ice; cầm Snowball; có nước gần |
-| Hỏa Trận | **Dựng vòng lửa** trên vùng trống trước mặt | Ở Nether; cầm Blaze Rod; đang cúi |
-| Mộc Tù | **Đặt mạng nhện quanh quái** | Đứng Moss Block; cầm Vine; có quái gần |
-| Bạo Phong | Đẩy lùi quái bằng lực vật lý | Y > 100; cầm Feather; đang chạy nước rút |
-| Thủy Triều Nghịch | Nâng quái bằng dòng nước, tăng bơi | Đang ở dưới nước; cầm Nautilus Shell; biome Ocean/River |
-
-Các kỹ thuật tác động thế giới **không có hồi chiêu mặc định**, nhưng phải làm mất và tái lập ít nhất một điều kiện giữa hai lần kích hoạt. Điều kiện được kiểm tra **mỗi tick**, tránh bỏ lỡ khoảnh khắc rơi hoặc chạy nước rút. Nếu kỹ thuật cần mục tiêu, vị trí nước/trống mà thiếu thì không kích hoạt.
-
-**Để thử bằng lệnh:** Trong world bật cheat, dùng `/tag @s add weakpowers.owned.loi_dien` để nhận Lôi Điện Tụ Kích, hoặc `/tag @s add weakpowers.owned.ket_gioi` để nhận Kết Giới Địa Thạch (nhớ giữ giới hạn ba dị năng).
-
-## 4. Dị năng nội tại mới — không cần điều kiện
+### 8 nội tại khai thác
 
 | Dị năng | Tác dụng |
 |---|---|
-| **Lâm Thủ** | Đào tất cả khối thuộc nhóm **lá cây nhanh hơn 50%**, trong chế độ Sinh Tồn |
-| **Khắc Tinh Nhện** | Gây **thêm đúng 1 sát thương thô** lên nhện thường hoặc nhện hang bằng đòn đánh trực tiếp |
+| Lâm Thủ | Đào mọi loại **lá nhanh hơn 50%** |
+| Thớ Gỗ | Chặt các loại thân gỗ nhanh hơn 35% |
+| Thạch Công | Đào khối dùng cuốc chim nhanh hơn 20% |
+| Cát Hành | Đào cát, cát đỏ và sỏi nhanh hơn 50% |
+| Trầm Thạch | Đào obsidian/crying obsidian nhanh hơn 25% |
+| Tinh Kính | Phá kính và tấm kính nhanh hơn 40% |
+| Địa Nhiệt | Đào netherrack nhanh hơn 40% |
+| Băng Thủ | Phá băng (Ice, Packed/Blue/Frosted Ice) nhanh hơn 35% |
 
-Cả hai là các dị năng gacha như bình thường: **không có điều kiện kích hoạt, không hồi chiêu**. Lâm Thủ được tính vào tốc độ phá khối; Khắc Tinh Nhện cộng vào sát thương trước khi xử lý giáp/kháng (không phải thêm một đòn riêng). Hai nội tại cũng tính vào giới hạn **3 ô**.
+### 8 nội tại săn quái
 
-Các dị năng dạng buff (Cấm Vực, Bất Khả Tri, Cộng Hưởng, Nén Không Gian, Điểm Bão Hòa...) vẫn còn. Buff dễ duy trì thường xuyên có hồi chiêu 20–45 giây.
+| Dị năng | Tác dụng với đòn đánh trực tiếp |
+|---|---|
+| Khắc Tinh Nhện | +1 sát thương với Spider/Cave Spider |
+| Phá Cốt | +1 sát thương với Skeleton/Stray/Wither Skeleton |
+| Táng Ảnh | +1 sát thương với Zombie/Husk/Drowned |
+| Tiêu Nổ | +1,5 sát thương với Creeper |
+| Đoạn Giới | +2 sát thương với Enderman |
+| Diệt Hỏa | +1,5 sát thương với Blaze |
+| Sát Côn | +1,5 sát thương với Silverfish/Endermite |
+| Vệ Thành | +1 sát thương với Pillager/Vindicator/Evoker |
 
-## 5. Bảy Khế Ước Ràng Buộc
+### 8 nội tại thích nghi môi trường
 
-Các khế ước vẫn có thể dùng với hệ dị năng **hoặc** hệ Gen, không thay đổi số ô. **Cái giá là debuff/hạn chế kỹ thuật, không phải trả thêm máu/XP/vật liệu khi ký.** Chuột phải dùng một khế ước; sức mạnh của lần thi triển thành công tiếp theo trong 60 giây được khuếch đại. Không được chồng nhiều khế ước.
+| Dị năng | Lợi ích tự động |
+|---|---|
+| Dạ Nhãn | Night Vision khi trời đêm |
+| Thủy Phổi | Water Breathing khi lặn dưới nước |
+| Vũ Bộ | Speed I khi đứng dưới mưa |
+| Vũ Lạc | Slow Falling khi rơi đủ cao |
+| Tuyết Hành | Speed I trên Snow/Snow Block |
+| Nham Giáp | Fire Resistance trên Magma Block |
+| Nê Hành | Speed I khi đứng trên Mud |
+| Lướt Thủy | Dolphin's Grace khi bơi dưới nước |
 
-| Khế ước | Lợi ích | Cái giá |
+*Dị năng thích nghi tự hoạt động khi bạn gặp môi trường thích hợp. Đây là hiệu ứng nội tại, không phải điều kiện kích hoạt kỹ thuật; không cần cầm vật phẩm, không có nút kích hoạt hoặc hồi chiêu.*
+
+## 7 khế ước buff — chuột phải dùng ngay
+
+| Khế ước | Buff nhận được | Debuff phải chịu |
 |---|---|---|
-| Bộc Phát | Mạnh ×1,85 | Slowness II 10 giây |
-| Trường Hiệu | Thời lượng ×2, mạnh ×1,2, tầm ×1,25 | Hunger II 25 giây |
-| Viễn Vực | Tầm ×2,1, mạnh ×1,15 | Blindness 7 giây |
-| Ẩn Tầm | Mạnh ×1,35, tầm ×1,65 | Darkness 13 giây, thời lượng kỹ thuật ×0,7 |
-| Quá Tải | Mạnh ×1,7 | Weakness II + Glowing, thời lượng ×0,65 |
-| Phong Ấn | Mạnh ×1,5, tầm ×1,3, thời lượng ×1,4 | Slowness II, hồi chiêu dài hơn (kỹ thuật không hồi bị khóa 15 giây) |
-| Gia Tốc | Hồi chiêu ×0,45, mạnh ×1,2, tầm ×1,25 | Weakness II, thời lượng ×0,5 |
+| **Dũng Lực** | Strength II, 25 giây | Slowness II, 15 giây |
+| **Tốc Hành** | Speed II, 25 giây | Hunger I, 30 giây |
+| **Thiết Bích** | Resistance II, 16 giây | Slowness II, 20 giây |
+| **Hư Ảnh** | Invisibility, 28 giây | Blindness, 6 giây |
+| **Khai Phá** | Haste III, 45 giây | Weakness I, 30 giây |
+| **Tái Sinh** | Regeneration II 15 giây + Absorption I 30 giây | Mining Fatigue I, 20 giây |
+| **Phi Hành** | Jump Boost III + Slow Falling, 30 giây | Weakness I, 30 giây |
 
-## 6. Texture, công thức và bảo mật
+Mỗi khế ước giữ **texture riêng và công thức chế tạo cũ**; đã đổi tên, công dụng và mô tả tooltip tiếng Việt/Anh cho phù hợp. Không cần sở hữu dị năng để dùng khế ước buff. Có thể dùng nhiều loại nhưng các buff/debuff trùng nhau tuân theo cơ chế hiệu ứng Minecraft.
 
-- Có **18 vật phẩm** (Lõi, Mảnh, Phôi Gen, 8 Gen, 7 Khế Ước), mỗi vật phẩm có **texture 32×32 riêng** và model JSON.
-- Có **17 công thức chế tạo** (tất cả trừ Mảnh Dị Năng).
-- Không có item mới cho nội tại Lâm Thủ/Khắc Tinh Nhện: chúng nằm trong pool gacha Lõi Dị Năng.
-- Quy trình GitHub Actions kiểm tra JSON, texture, công thức, mã nguồn, JAR, SHA-256 và chứng thực GitHub.
-- File v0.7.1: [GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml), artifact **Super-Weak-Powers-0.7.1-Verified-Fabric-1.21.11**.
-- Giải nén và giữ **duy nhất** JAR mới cùng Fabric API trong `mods`. Sao lưu world vì dữ liệu sở hữu được giới hạn ba ô.
+## Công thức và vật phẩm
 
-**Lưu ý:** Build được không có nghĩa đã kiểm thử thực tế trong Minecraft. Sét, lửa và tường có thể làm thay đổi công trình, nên thử nghiệm trên world sao lưu.
+Chỉ còn **9 vật phẩm** (Lõi Dị Năng, Mảnh Dị Năng, 7 Khế Ước). Cả 9 có texture riêng 32×32 và model Minecraft 1.21.11; **8 công thức chế tạo** dành cho Lõi và 7 Khế Ước. Mảnh Dị Năng chỉ có từ gacha trùng.
 
+Xem JSON trong `src/main/resources/data/weakpowers/recipe/`; không còn file gene, vật phẩm Gen hay Phôi Gen.
 
-## v0.7.1: sửa crash khi vào game
+## Nâng cấp từ v0.7.1 và dữ liệu thế giới
 
-Minecraft 1.21.11 dùng Mojang mappings cho `Player.getDestroySpeed(BlockState)`. Bản trước vô tình dùng tên Yarn `getBlockBreakingSpeed` trong mixin Lâm Thủ nên Loader không tìm ra phương thức khi khởi động, khiến game crash trước khi vào menu. Bản sửa dùng đúng `getDestroySpeed`. Không cần tắt mod khác. Nếu gặp lỗi khác, gửi tiếp `latest.log`.
+- Các dị năng thường cũ (gọi sét, dựng tường, buff điều kiện...) không còn trong pool; khi vào world, game xóa tag của sức mạnh đã ngừng hỗ trợ và **trả lại 1 Lõi Dị Năng cho mỗi tag** để gacha nội tại mới.
+- Hai dị năng Lâm Thủ và Khắc Tinh Nhện đang sở hữu vẫn được giữ nguyên.
+- Hệ trang bị Gen cũ bị hủy; tag Gen đang trang bị được quy đổi thành Lõi Dị Năng. **Vật phẩm Gen cũ trong túi đồ không có registry tương ứng nữa**, nên có thể biến mất khi mở world phiên bản mới. Hãy sao lưu world và cất đồ cần giữ trước khi nâng cấp.
+- Mảnh Dị Năng cũ vẫn tồn tại và hiện dùng để gacha lại (3 mảnh/lần).
+- Tên gốc của 7 vật phẩm khế ước `weakpowers:<name>_pact` giữ nguyên nên các vật phẩm khế ước trong túi có thể sử dụng buff theo hệ mới.
+
+## Build và an toàn
+
+[Mở GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml) → chọn build v0.8.0 có dấu xanh → tải `Super-Weak-Powers-0.8.0-Verified-Fabric-1.21.11`. Giải nén artifact, lấy JAR và kiểm tra `SHA256SUMS.txt`. Quy trình build kiểm tra mã nguồn, tài nguyên, thử **khởi động máy chủ Fabric** và xin chứng thực nguồn gốc GitHub.
+
+Cài Fabric Loader + Fabric API, chỉ giữ **một phiên bản** Super Weak Powers trong thư mục `mods`. Chưa thử trực tiếp trên máy của bạn có nhiều mod khác; nếu gặp crash, gửi log mới. Sao lưu world trước khi nâng cấp lớn.

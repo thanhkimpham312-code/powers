@@ -1,39 +1,44 @@
 #!/usr/bin/env python3
-"""Static gameplay invariant checks alongside Java compile and mod resource audit.
-
-This is not a running Minecraft integration test; it guards against accidental
-regressions to the 3-slot / gene exclusivity and real world techniques.
-"""
+"""Static gameplay invariants. Real runtime startup is tested separately."""
 from pathlib import Path
-power=Path("src/main/java/vn/weakpowers/PowerState.java").read_text()
-engine=Path("src/main/java/vn/weakpowers/PowerEngine.java").read_text()
-kind=Path("src/main/java/vn/weakpowers/PowerKind.java").read_text()
-screen=Path("src/client/java/vn/weakpowers/client/PowerScreen.java").read_text()
-mod=Path("src/main/java/vn/weakpowers/WeakPowersMod.java").read_text()
-mixins=Path("src/main/resources/weakpowers.mixins.json").read_text()
-assets=Path("src/main/resources/fabric.mod.json").read_text()
+import re
 
-for expected in (
-    "MAX_NORMALS=3", "ownedNormals(p).size()<MAX_NORMALS",
-    "setOne(p,PENDING,rolled.id)", "replace:",
-    "p.removeTag(OWNED+replaced.id)", "clearNormals", 
-):
-    if expected == "clearNormals":
-        continue
-    assert expected in power, f"Missing power-slot rule: {expected}"
-assert "if(active(p)==null&&ownedNormals(p).isEmpty())" in power
-assert "if(gene!=null&&!ownedNormals(p).isEmpty())" in power
-assert "if(next.isGene())" in power
-assert "if(power.isPassive())" in screen
-assert '"GIỮ 3 DỊ NĂNG"' in screen
-assert '"THAY Ô NÀY"' in screen
-assert "ClientPowerCache.update(fields[3])" in screen
-assert "if(power.isPassive())continue;" in engine
-for technique in ("strike(p.level()", "Blocks.STONE_BRICKS.defaultBlockState()", "Blocks.FROSTED_ICE.defaultBlockState()", "Blocks.FIRE.defaultBlockState()", "Blocks.COBWEB.defaultBlockState()"):
-    assert technique in engine, f"Missing world technique: {technique}"
-for name in ("LEAF_MINER", "SPIDER_HUNTER"):
-    assert name in kind
-assert "LeafMinerMixin" in mixins and "SpiderDamageMixin" in mixins
-assert "weakpowers.mixins.json" in assets
-assert "server.getTickCount() % 10" not in mod
-print("Power invariants OK: 3 slots, single exclusive gene, world actions, 2 passive skills.")
+main=Path("src/main/java/vn/weakpowers")
+client=Path("src/client/java/vn/weakpowers/client")
+power=(main/"PowerState.java").read_text()
+types=(main/"PowerKind.java").read_text()
+pacts=(main/"PactKind.java").read_text()
+items=(main/"ModItems.java").read_text()
+mining=(main/"mixin/LeafMinerMixin.java").read_text()
+combat=(main/"mixin/SpiderDamageMixin.java").read_text()
+engine=(main/"PassiveEngine.java").read_text()
+menu=(client/"PowerScreen.java").read_text()
+controls=(client/"WeakPowersClient.java").read_text()
+
+assert "MAX_NORMALS=3" in power
+assert "ownedNormals(p).size()<MAX_NORMALS" in power
+assert "replace:" in power and "roll(p,true)" in power
+assert "spendFragments(p,3)" in power
+assert "SHARD_ROLL=\"weakpowers.roll_from_fragments\"" in power
+assert "WeakPowersClient.sendAction(\"replace:\"+replaced.id)" in menu
+assert "GACHA: 3 MẢNH" in menu and "ClientPowerCache.update(data[2])" in menu
+assert "GLFW_KEY_G" not in controls
+assert "GENE_" not in types and "GENE_" not in items
+assert not (main/"PowerEngine.java").exists()
+assert not any((main/"ModItems.java").read_text().find(x)>=0 for x in
+               ("geneItem(", "installGene(", "supergene"))
+# Precisely 24 passive abilities
+constants=re.findall(r'^    ([A-Z][A-Z0-9_]*)\("[^"]+","[^"]+","[^"]+"\)',types,re.M)
+assert len(constants)==24,(len(constants),constants)
+# Seven different, directly applied buffs with individual drawbacks
+for buff in ("STRENGTH","SPEED","RESISTANCE","INVISIBILITY",
+             "HASTE","REGENERATION","JUMP_BOOST"):
+    assert "MobEffects."+buff in pacts
+assert len(re.findall(r'^    [A-Z]+\("[a-z]+","Khế Ước',pacts,re.M))==7
+assert 'PactKind.byKey(type)' in items and 'pact.activate(player)' in items
+assert "getDestroySpeed" in mining and "hurtServer" in combat
+for skill in ("LEAF_MINER","SPIDER_HUNTER","ENDER_HUNTER","RAIDER_HUNTER"):
+    assert skill in types
+assert "MobEffects.DOLPHINS_GRACE" in engine
+assert 'weakpowers.mixins.json' in Path("src/main/resources/fabric.mod.json").read_text()
+print("Gameplay audit OK: 24 passive powers, max 3 slots, 7 direct buff contracts, no genes.")
