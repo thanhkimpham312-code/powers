@@ -24,15 +24,16 @@ public final class WeakPowersClient implements ClientModInitializer {
             while (OPEN_MENU.consumeClick()) {
                 if (client.player != null && client.screen == null) {
                     client.setScreen(new PowerScreen());
-                    ClientPlayNetworking.send(new PowerActionPayload("info"));
+                    sendAction("info");
                 }
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(PowerStatePayload.TYPE, (packet, context) ->
                 context.client().execute(() -> {
                     PowerScreen.receive(packet.summary());
-                    if (context.client().screen instanceof PowerScreen)
-                        context.client().setScreen(new PowerScreen());
+                    if (context.client().screen instanceof PowerScreen screen) {
+                        screen.refreshFromServer();
+                    }
                 }));
     }
 

@@ -1,4 +1,4 @@
-# Siêu Năng Lực Siêu Yếu – v0.2.0
+# Siêu Năng Lực Siêu Yếu – v0.2.1
 
 Mod Minecraft Java **1.21.11** (Fabric). 8 siêu năng lực có điều kiện kích hoạt khó nhưng buff đủ mạnh để hữu dụng. Chơi hoàn toàn một mình, không có độ hiếm, đột biến, phản tác dụng hay boss mới.
 
@@ -42,6 +42,13 @@ Công thức nằm tại `src/main/resources/data/weakpowers/recipe/`:
 
 ## Tải file JAR
 
-Mở [GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml), chọn **Build Super Weak Powers 1.21.11** trên nhánh `main`. Khi build thành công (dấu xanh), tải Artifact `Super-Weak-Powers-0.2.0-Fabric-1.21.11`, giải nén rồi chép JAR vào thư mục `mods` cùng Fabric API dành cho Minecraft Java 1.21.11.
+Mở [GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml), chọn **Build Super Weak Powers 1.21.11** trên nhánh `main`. Khi build thành công (dấu xanh), tải Artifact `Super-Weak-Powers-0.2.1-Fabric-1.21.11`, giải nén rồi chép JAR vào thư mục `mods` cùng Fabric API dành cho Minecraft Java 1.21.11.
 
 **Đây là mã nguồn bản thử nghiệm; file JAR chưa được xác nhận build thành công hoặc thử nghiệm trong game.**
+
+## Bản v0.2.1: texture riêng và sửa menu
+
+- Cả **6 vật phẩm mới** đã có PNG riêng 32×32 pixel, nền trong suốt, không còn mượn texture vanilla.
+- Sửa màn hình thông tin phím **1**: không gọi lại hiệu ứng nền mờ lúc render (tránh lỗi `Can only blur once per frame`).
+- Khi nhận dữ liệu từ server, cập nhật các nút trên màn hình hiện có thay vì mở lại một màn hình mới.
+- Nếu vẫn crash, gửi **crash-reports/*.txt** hoặc **logs/latest.log** để xác định lỗi thực tế.

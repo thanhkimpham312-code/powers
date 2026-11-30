@@ -55,9 +55,16 @@ public final class PowerScreen extends Screen {
                 b -> onClose()).bounds(center - 70, y + 26, 140, 20).build());
     }
 
+    /** Refresh buttons after authoritative server data arrives without reopening the GUI. */
+    public void refreshFromServer() {
+        rebuildWidgets();
+    }
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        renderBackground(g, mouseX, mouseY, delta);
+        // Minecraft 1.21.11 can apply menu blur globally; never invoke it twice.
+        // A simple translucent overlay avoids a second blur pass and UI crash.
+        g.fill(0, 0, width, height, 0xA9000000);
         super.render(g, mouseX, mouseY, delta);
         int left = width / 2 - 156;
         g.drawCenteredString(font, this.title, width / 2, 18, 0xFFFFD76A);
