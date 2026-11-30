@@ -169,7 +169,10 @@ public final class PowerEngine {
         vow(p); // clear expired vows; no periodic debuff when expired
         Set<PowerKind> fired=ARMED.computeIfAbsent(p.getUUID(),
                 unused->EnumSet.noneOf(PowerKind.class));
+        // Passive abilities are driven by the mining/damage hooks, not the
+        // conditional world-action scan. They never need a cooldown.
         for(PowerKind power:PowerState.ownedNormals(p)){
+            if(power.isPassive())continue;
             int waived=PowerState.waivedCondition(p,power);
             boolean all=true;
             int conditions=power.hasThirdCondition()?3:2;

@@ -23,6 +23,9 @@ public enum PowerKind {
     ECHO_PULSE("am_vuc","Âm Vực","Sóng âm làm suy yếu và phát sáng quái.","Ở Deep Dark","Cầm Sculk Sensor","Có quái gần",0),
     WATER_LIFT("thuy_trieu","Thủy Triều Nghịch","Đẩy quái lên bằng dòng nước.","Đang ở dưới nước","Cầm Nautilus Shell","Ở Ocean hoặc River",0),
 
+    LEAF_MINER("lam_thu","Lâm Thủ","Phá mọi khối lá nhanh hơn 50%, luôn hoạt động.","Không cần điều kiện","Nội tại",0),
+    SPIDER_HUNTER("sat_nhen","Khắc Tinh Nhện","Mỗi đòn đánh nhện thường hoặc nhện hang được cộng 1 sát thương.","Không cần điều kiện","Nội tại",0),
+
     GENE_GRAVITY("gen_trong_luc","Gen Trọng Lực","G: điều chỉnh trọng lực phạm vi gần.","","",32),
     GENE_TIME("gen_thoi_gian","Gen Dừng Thời Gian","G: gần như đứng yên quái trong 4 giây.","","",60),
     GENE_TELEPORT("gen_dich_chuyen","Gen Dịch Chuyển","G: lướt tức thời tới chỗ đáp an toàn.","","",24),
@@ -34,7 +37,8 @@ public enum PowerKind {
 
     public static final PowerKind[] GACHA_POOL={
         SWAP,STASIS,GRAVITY,MIRROR,VOID,RESONANCE,COMPRESS,SATURATION,
-        LIGHTNING,WALL,ICE_PATH,FIRE_RING,WIND_BURST,VINE_SNARE,ECHO_PULSE,WATER_LIFT
+        LIGHTNING,WALL,ICE_PATH,FIRE_RING,WIND_BURST,VINE_SNARE,ECHO_PULSE,WATER_LIFT,
+        LEAF_MINER,SPIDER_HUNTER
     };
     public static final PowerKind[] GENE_POOL={
         GENE_GRAVITY,GENE_TIME,GENE_TELEPORT,GENE_SPACE,
@@ -54,6 +58,7 @@ public enum PowerKind {
         for(PowerKind gene:GENE_POOL) if(gene==this) return true;
         return false;
     }
+    public boolean isPassive() { return this==LEAF_MINER || this==SPIDER_HUNTER; }
     public boolean isSpecial() {
         return this==SWAP||this==GRAVITY||this==MIRROR||this==LIGHTNING||this==WALL
                 ||this==ICE_PATH||this==FIRE_RING||this==WIND_BURST

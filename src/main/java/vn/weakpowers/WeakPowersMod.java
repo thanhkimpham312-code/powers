@@ -21,7 +21,8 @@ public final class WeakPowersMod implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
                 { PowerState.migrateLegacyGene(handler.player); PowerState.sendState(handler.player); });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTickCount() % 10 != 0) return;
+            // Short event windows (e.g. a fall or a sprint) must not be missed.
+            // At most three normal powers are checked per player per tick.
             server.getPlayerList().getPlayers().forEach(PowerEngine::tickPlayer);
         });
     }
