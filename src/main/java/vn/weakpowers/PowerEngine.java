@@ -26,11 +26,12 @@ public final class PowerEngine {
         PowerKind power = PowerState.active(player);
         // Supergene is its own selected ability, never an extra passive buff.
         if (power == PowerKind.GENE) {
-            if (player.tickCount % 60 == 0) {
-                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 100, 0, true, false));
-                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 280, 0, true, false));
-            }
-            return; // No conditions and no cooldown.
+            // Server scan runs once every 10 ticks, not necessarily aligned
+            // with each player's tick count. Refresh unconditionally so the
+            // passive gene really stays active after logging in mid-world.
+            player.addEffect(new MobEffectInstance(MobEffects.SPEED, 100, 0, true, false));
+            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 280, 0, true, false));
+            return; // Exclusive power: no conditions and no cooldown.
         }
         if (power == null || !ready(player, power)) return;
         int waived = PowerState.waivedCondition(player, power);
