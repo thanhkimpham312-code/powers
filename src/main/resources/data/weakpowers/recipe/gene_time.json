@@ -2,16 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    " O ",
-    "OSO",
-    " O "
+    "CEC",
+    "NSN",
+    "CEC"
   ],
   "key": {
-    "O": "minecraft:obsidian",
+    "C": "minecraft:clock",
+    "E": "minecraft:echo_shard",
+    "N": "minecraft:ender_eye",
     "S": "weakpowers:supergene"
   },
   "result": {
-    "id": "weakpowers:gene_matter",
+    "id": "weakpowers:gene_time",
     "count": 1
   }
 }

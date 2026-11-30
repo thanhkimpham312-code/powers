@@ -31,8 +31,9 @@ public final class ModItems {
     /** Former generic supergene is now only a crafting precursor (no power). */
     public static final Item SUPERGENE = register("supergene", "blank_gene");
     public static final Item GENE_GRAVITY = register("gene_gravity", "gene_gravity");
-    public static final Item GENE_WEATHER = register("gene_weather", "gene_weather");
-    public static final Item GENE_MATTER = register("gene_matter", "gene_matter");
+    public static final Item GENE_TIME = register("gene_time", "gene_time");
+    public static final Item GENE_TELEPORT = register("gene_teleport", "gene_teleport");
+    public static final Item GENE_TELEKINESIS = register("gene_telekinesis", "gene_telekinesis");
     public static final Item BLOOD_PACT = register("blood_pact", "blood");
     public static final Item HUNGER_PACT = register("hunger_pact", "hunger");
     public static final Item EXPERIENCE_PACT = register("experience_pact", "experience");
@@ -56,8 +57,9 @@ public final class ModItems {
             entries.accept(FRAGMENT);
             entries.accept(SUPERGENE);
             entries.accept(GENE_GRAVITY);
-            entries.accept(GENE_WEATHER);
-            entries.accept(GENE_MATTER);
+            entries.accept(GENE_TIME);
+            entries.accept(GENE_TELEPORT);
+            entries.accept(GENE_TELEKINESIS);
             entries.accept(BLOOD_PACT);
             entries.accept(HUNGER_PACT);
             entries.accept(EXPERIENCE_PACT);
@@ -86,8 +88,9 @@ public final class ModItems {
             switch (type) {
                 case "core" -> success = PowerState.gacha(player);
                 case "gene_gravity" -> success = PowerState.installGene(player, PowerKind.GENE_GRAVITY);
-                case "gene_weather" -> success = PowerState.installGene(player, PowerKind.GENE_WEATHER);
-                case "gene_matter" -> success = PowerState.installGene(player, PowerKind.GENE_MATTER);
+                case "gene_time" -> success = PowerState.installGene(player, PowerKind.GENE_TIME);
+                case "gene_teleport" -> success = PowerState.installGene(player, PowerKind.GENE_TELEPORT);
+                case "gene_telekinesis" -> success = PowerState.installGene(player, PowerKind.GENE_TELEKINESIS);
                 default -> success = PactKind.byKey(type) != null && PowerState.useContract(player, type);
             }
             if (success && !player.getAbilities().instabuild) {

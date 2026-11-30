@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PEP",
+    "DSD",
+    "PEP"
+  ],
+  "key": {
+    "P": "minecraft:ender_pearl",
+    "E": "minecraft:ender_eye",
+    "D": "minecraft:diamond",
+    "S": "weakpowers:supergene"
+  },
+  "result": {
+    "id": "weakpowers:gene_teleport",
+    "count": 1
+  }
+}

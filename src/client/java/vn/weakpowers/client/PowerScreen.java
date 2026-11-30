@@ -26,7 +26,7 @@ public final class PowerScreen extends Screen {
     public void refreshFromServer(){rebuildWidgets();}
 
     @Override protected void init(){
-        int x=width/2, y=Math.min(height-50,222);
+        int x=width/2, y=Math.min(height-76,260);
         PowerKind old=PowerKind.byId(current), next=PowerKind.byId(pending);
         if(next!=null){
             addRenderableWidget(Button.builder(Component.literal("GIỮ DỊ NĂNG HIỆN TẠI"),
@@ -42,9 +42,16 @@ public final class PowerScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("XÓA ĐIỀU KIỆN 2 (1 mảnh)"),
                     b->WeakPowersClient.sendAction("waive1"))
                     .bounds(x+4,y,156,20).build());
+            if (old.hasThirdCondition()) {
+                addRenderableWidget(Button.builder(Component.literal("XÓA ĐIỀU KIỆN 3 (1 mảnh)"),
+                        b->WeakPowersClient.sendAction("waive2"))
+                        .bounds(x-92,y+24,184,20).build());
+            }
         }
+        int closeY = old != null && next == null && old.hasThirdCondition() && waived == -1
+                ? y + 49 : y + 25;
         addRenderableWidget(Button.builder(Component.literal("ĐÓNG"),
-                b->onClose()).bounds(x-60,y+25,120,20).build());
+                b->onClose()).bounds(x-60,closeY,120,20).build());
     }
 
     @Override public void render(GuiGraphics g,int mx,int my,float dt){
@@ -56,17 +63,17 @@ public final class PowerScreen extends Screen {
         if(next!=null){
             panel(g,width/2-160,34,156,old,waived,"HIỆN TẠI",0xFF82CDEB);
             panel(g,width/2+4,34,156,next,newWaived,"DỊ NĂNG MỚI",0xFFFFD778);
-            g.drawCenteredString(font,"SO SÁNH TRƯỚC KHI THAY",width/2,194,0xFFE1E1F1);
+            g.drawCenteredString(font,"SO SÁNH TRƯỚC KHI THAY",width/2,225,0xFFE1E1F1);
         }else{
             panel(g,width/2-160,34,320,old,waived,"DỊ NĂNG CỦA BẠN",0xFF82CDEB);
-            line(g,width/2-152,192,"Mảnh: "+fragments+" | Hồi chiêu: "+cooldown+" giây",0xFFFFD778);
-            line(g,width/2-152,206,"Ràng buộc đang chờ: "+vow,0xFFD7BBF9);
+            line(g,width/2-152,225,"Mảnh: "+fragments+" | Hồi chiêu: "+cooldown+" giây",0xFFFFD778);
+            line(g,width/2-152,239,"Ràng buộc đang chờ: "+vow,0xFFD7BBF9);
         }
     }
 
     private void panel(GuiGraphics g,int x,int y,int w,PowerKind power,int removed,
                        String label,int color){
-        int h=154;
+        int h=183;
         g.fill(x,y,x+w,y+h,0xD9242B3B);
         g.fill(x,y,x+w,y+2,color);
         line(g,x+8,y+8,label,color);
@@ -87,6 +94,10 @@ public final class PowerScreen extends Screen {
                     removed==0?0xFFA6ECAB:0xFFE4E4E4);
             yy+=wrap(g,"2. "+power.conditionB+(removed==1?" [ĐÃ XÓA]":""),x+8,yy,w-16,
                     removed==1?0xFFA6ECAB:0xFFE4E4E4);
+            if(power.hasThirdCondition()) {
+                yy+=wrap(g,"3. "+power.conditionC+(removed==2?" [ĐÃ XÓA]":""),x+8,yy,w-16,
+                        removed==2?0xFFA6ECAB:0xFFE4E4E4);
+            }
         }
         line(g,x+8,y+h-15,"Hồi chiêu: "+power.cooldownSeconds+" giây",0xFFF9CAA2);
     }

@@ -40,7 +40,7 @@ public final class PowerState {
     public static int waivedCondition(ServerPlayer player, PowerKind kind) {
         if (kind == null || kind.isGene()) return -1;
         String value = findTagValue(player, WAIVER + kind.id + ".");
-        return "0".equals(value) ? 0 : "1".equals(value) ? 1 : -1;
+        return "0".equals(value) ? 0 : "1".equals(value) ? 1 : "2".equals(value) ? 2 : -1;
     }
 
     private static void message(ServerPlayer player, String text) {
@@ -132,6 +132,14 @@ public final class PowerState {
         if (findTagValue(player, PENDING).equals("gen_sieu_nang")) {
             setOne(player, PENDING, PowerKind.GENE_GRAVITY.id);
         }
+        if (findTagValue(player, ACTIVE).equals("gen_khi_tuong"))
+            setOne(player, ACTIVE, PowerKind.GENE_TIME.id);
+        if (findTagValue(player, PENDING).equals("gen_khi_tuong"))
+            setOne(player, PENDING, PowerKind.GENE_TIME.id);
+        if (findTagValue(player, ACTIVE).equals("gen_kien_tao"))
+            setOne(player, ACTIVE, PowerKind.GENE_TELEPORT.id);
+        if (findTagValue(player, PENDING).equals("gen_kien_tao"))
+            setOne(player, PENDING, PowerKind.GENE_TELEPORT.id);
         if (!player.getTags().contains(LEGACY_GENE)) return;
         player.removeTag(LEGACY_GENE);
         if (active(player) == PowerKind.GENE_GRAVITY) return;
@@ -151,8 +159,8 @@ public final class PowerState {
         PactKind pact = PactKind.byKey(type);
         PowerKind kind = active(player);
         if (pact == null) return false;
-        if (kind == null || kind.isGene()) {
-            message(player, "§cKhế ước chỉ khuếch đại dị năng thường có điều kiện.");
+        if (kind == null) {
+            message(player, "§cCần có một dị năng (thường hoặc Gen) trước khi lập khế ước.");
             return false;
         }
         if (!PowerEngine.ready(player, kind)) {
@@ -191,12 +199,14 @@ public final class PowerState {
                     message(player, "§aĐã đổi sang " + candidate.title + "!");
                 }
             }
-            case "waive0", "waive1" -> {
-                int idx = "waive0".equals(action) ? 0 : 1;
+            case "waive0", "waive1", "waive2" -> {
+                int idx = "waive0".equals(action) ? 0 : "waive1".equals(action) ? 1 : 2;
                 if (power == null) {
                     message(player, "§cBạn chưa có dị năng.");
                 } else if (power.isGene()) {
                     message(player, "§eGen Siêu Năng không có điều kiện để xóa.");
+                } else if (idx == 2 && !power.hasThirdCondition()) {
+                    message(player, "§eDị năng này chỉ có 2 điều kiện.");
                 } else if (waivedCondition(player, power) != -1) {
                     message(player, "§eMỗi dị năng chỉ có thể xóa vĩnh viễn MỘT điều kiện.");
                 } else if (!hasFragment(player)) {

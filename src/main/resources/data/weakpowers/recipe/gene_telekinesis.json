@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "APA",
+    "ESE",
+    "APA"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "P": "minecraft:ender_pearl",
+    "E": "minecraft:echo_shard",
+    "S": "weakpowers:supergene"
+  },
+  "result": {
+    "id": "weakpowers:gene_telekinesis",
+    "count": 1
+  }
+}

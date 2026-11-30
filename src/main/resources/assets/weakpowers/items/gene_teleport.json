@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "weakpowers:item/gene_matter"
+    "model": "weakpowers:item/gene_teleport"
   }
 }
