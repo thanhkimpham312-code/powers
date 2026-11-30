@@ -1,4 +1,4 @@
-# Siêu Năng Lực Siêu Yếu v0.5.0
+# Siêu Năng Lực Siêu Yếu v0.5.1
 
 Minecraft **Java 1.21.11**, Fabric Loader + Fabric API.
 
@@ -70,6 +70,16 @@ Có kiểm tra tự động trong `scripts/validate_assets.py` để xác minh �
 
 ## Build
 
-Vào [GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml) → chọn build có dấu xanh ở `main` → tải Artifacts `Super-Weak-Powers-0.5.0-Fabric-1.21.11`. Giải nén file `.jar` vào thư mục `mods` cùng Fabric API cho Minecraft Java 1.21.11.
+Vào [GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml) → chọn build có dấu xanh ở `main` → tải Artifacts `Super-Weak-Powers-0.5.1-Verified-Fabric-1.21.11`. Giải nén file `.jar` vào thư mục `mods` cùng Fabric API cho Minecraft Java 1.21.11.
 
 Build thành công không thay thế bước kiểm tra trong thế giới thật.
+
+
+## Bản phân phối xác minh v0.5.1
+
+Build này bổ sung kiểm tra tĩnh mã nguồn, kiểm tra cấu trúc JAR, checksum SHA-256 và chứng thực xuất xứ bằng GitHub Actions. **Chức năng gameplay không đổi so với v0.5.0.**
+
+- Artifact tải về chứa **super-weak-powers-0.5.1.jar** cùng **SHA256SUMS.txt**.
+- Sau khi tải, so sánh SHA-256 hoặc kiểm tra chứng thực bằng `gh attestation verify super-weak-powers-0.5.1.jar -R thanhkimpham312-code/powers`.
+- Xem [SECURITY.md](SECURITY.md) để hiểu chi tiết các bước kiểm chứng và cách xử lý cảnh báo trình duyệt/antivirus.
+- Một tệp JAR vẫn có thể bị Chrome/Windows cảnh báo do là tệp có thể thực thi chưa có uy tín tải xuống. Không tắt phần mềm bảo vệ; nếu báo tên mã độc cụ thể, đừng cài đặt cho tới khi điều tra được.
