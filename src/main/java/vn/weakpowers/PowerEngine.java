@@ -1,5 +1,6 @@
 package vn.weakpowers;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -42,7 +43,7 @@ public final class PowerEngine {
     private record Vow(PactKind pact, PowerKind boundPower, long expires, String tag) {}
 
     private static Vow vow(ServerPlayer player) {
-        for (String tag : player.getTags()) {
+        for (String tag : new ArrayList<>(player.getTags())) {
             if (!tag.startsWith(VOW_PREFIX)) continue;
             String[] data = tag.substring(VOW_PREFIX.length()).split(":", 3);
             if (data.length != 3) { player.removeTag(tag); continue; }
@@ -165,7 +166,7 @@ public final class PowerEngine {
     private static void strike(ServerLevel level, Vec3 pos) {
         LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
         if (bolt != null) {
-            bolt.moveTo(pos.x, pos.y, pos.z);
+            bolt.setPos(pos.x, pos.y, pos.z);
             level.addFreshEntity(bolt);
         }
     }
