@@ -1,4 +1,4 @@
-# Siêu Năng Lực Siêu Yếu — v0.6.0
+# Siêu Năng Lực Siêu Yếu — v0.6.1
 Minecraft Java **1.21.11** / Fabric. Mod chơi được hoàn toàn một mình, không độ hiếm gacha, không boss mới.
 
 ## Cơ chế mới
@@ -56,12 +56,12 @@ Khế ước không yêu cầu phí bằng máu, XP, thức ăn, Ender Pearl hay
 | Khế ước | Cường hóa | Cái giá chiến thuật |
 |---|---|---|
 | **Bộc Phát** | Cường độ x1,85 | Slowness II trong 10 giây |
-| **Trường Hiệu** | Thời lượng x2 | Hunger II 25 giây |
-| **Viễn Vực** | Tầm x2,1 | Blindness 7 giây |
+| **Trường Hiệu** | Thời lượng x2, cường độ x1,2, tầm x1,25 | Hunger II 25 giây |
+| **Viễn Vực** | Tầm x2,1 và cường độ x1,15 | Blindness 7 giây |
 | **Ẩn Tầm** | Cường độ x1,35; tầm x1,65 | Darkness 13 giây; thời lượng kỹ thuật x0,7 |
 | **Quá Tải** | Cường độ x1,7 | Weakness II 12 giây; Glowing 15 giây; thời lượng x0,65 |
 | **Phong Ấn** | Cường độ x1,5; tầm x1,3; thời lượng x1,4 | Slowness II 20 giây; hồi chiêu x1,9; kỹ thuật 0 hồi chiêu bị khóa 15 giây |
-| **Gia Tốc** | Hồi chiêu x0,45 | Weakness II 17 giây; thời lượng x0,5 |
+| **Gia Tốc** | Hồi chiêu x0,45, cường độ x1,2, tầm x1,25 | Weakness II 17 giây; thời lượng x0,5 |
 
 Các phép nhân ảnh hưởng hiệu ứng tương ứng khi kỹ thuật có thông số tầm, thời gian, cường độ. Đối với chiêu không hồi chiêu, chỉ Phong Ấn mới đặt thêm 15 giây hồi chiêu, như một phần của khế ước.
 
@@ -71,6 +71,6 @@ Có **17 công thức**: Lõi Dị Năng, Phôi Gen, 8 Gen và 7 Khế Ước. N
 
 ## Cài đặt
 
-Minecraft Java 1.21.11, Fabric Loader và Fabric API phù hợp. Vào [GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml), chọn lượt build **v0.6.0** có dấu xanh, tải `Super-Weak-Powers-0.6.0-Verified-Fabric-1.21.11`. Giải nén, lấy file `super-weak-powers-0.6.0.jar` vào thư mục `mods`, chỉ giữ **một** phiên bản Super Weak Powers trong thư mục mod. File tải có SHA256SUMS và chứng thực nguồn gốc GitHub.
+Minecraft Java 1.21.11, Fabric Loader và Fabric API phù hợp. Vào [GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml), chọn lượt build **v0.6.1** có dấu xanh, tải `Super-Weak-Powers-0.6.1-Verified-Fabric-1.21.11`. Giải nén, lấy file `super-weak-powers-0.6.1.jar` vào thư mục `mods`, chỉ giữ **một** phiên bản Super Weak Powers trong thư mục mod. File tải có SHA256SUMS và chứng thực nguồn gốc GitHub.
 
 **Cảnh báo:** Kỹ thuật gọi sét, dựng tường, Hỏa Trận, Mộc Tù thay đổi thế giới thật. Nên sao lưu world trước khi chơi bản cập nhật lớn. Build thành công chưa thay thế việc kiểm thử trực tiếp trong game.
