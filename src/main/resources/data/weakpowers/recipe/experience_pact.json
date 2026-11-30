@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " X ",
+    "XBX",
+    " X "
+  ],
+  "key": {
+    "X": "minecraft:experience_bottle",
+    "B": "minecraft:book"
+  },
+  "result": {
+    "id": "weakpowers:experience_pact",
+    "count": 1
+  }
+}

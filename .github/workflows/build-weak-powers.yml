@@ -1,0 +1,43 @@
+name: Build Super Weak Powers 1.21.11
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Java 25 for Loom
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Gradle 9.7.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.7.1'
+      - name: Validate resources
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for f in Path("src").rglob("*.json"):
+              json.loads(f.read_text(encoding="utf-8"))
+          print("All JSON resources are valid")
+          PY
+      - name: Compile and package
+        run: gradle clean build --no-daemon --stacktrace
+      - name: Publish build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Super-Weak-Powers-0.2.0-Fabric-1.21.11
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+          if-no-files-found: error
