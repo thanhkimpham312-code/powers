@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " M ",
+    "MBM",
+    " M "
+  ],
+  "key": {
+    "M": "minecraft:blaze_powder",
+    "B": "minecraft:book"
+  },
+  "result": {
+    "id": "weakpowers:ember_pact",
+    "count": 1
+  }
+}

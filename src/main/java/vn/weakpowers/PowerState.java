@@ -13,7 +13,7 @@ public final class PowerState {
     private static final String PENDING = "weakpowers.pending.";
     private static final String OWNED = "weakpowers.owned.";
     private static final String WAIVER = "weakpowers.waiver.";
-    private static final String GENE = "weakpowers.supergene";
+    private static final String LEGACY_GENE = "weakpowers.supergene";
     private PowerState() {}
 
     private static String findTagValue(ServerPlayer player, String prefix) {
@@ -38,7 +38,7 @@ public final class PowerState {
     }
 
     public static int waivedCondition(ServerPlayer player, PowerKind kind) {
-        if (kind == null) return -1;
+        if (kind == null || kind.isGene()) return -1;
         String value = findTagValue(player, WAIVER + kind.id + ".");
         return "0".equals(value) ? 0 : "1".equals(value) ? 1 : -1;
     }
@@ -78,7 +78,7 @@ public final class PowerState {
             message(player, "§eHãy chọn GIỮ hoặc THAY THẾ năng lực đang chờ trong menu phím 1.");
             return false;
         }
-        PowerKind[] pool = PowerKind.values();
+        PowerKind[] pool = PowerKind.GACHA_POOL;
         PowerKind rolled = pool[player.getRandom().nextInt(pool.length)];
         if (player.getTags().contains(OWNED + rolled.id)) {
             player.getInventory().add(new ItemStack(ModItems.FRAGMENT));
@@ -94,59 +94,72 @@ public final class PowerState {
         return true;
     }
 
+    /**
+     * A craftable ninth power, not an additive buff and not in the gacha pool.
+     * If another power is equipped, use the existing Keep/Replace menu.
+     */
     public static boolean installGene(ServerPlayer player) {
-        if (player.getTags().contains(GENE)) {
-            message(player, "§eBạn đã cấy Gen Siêu Năng, không thể cấy lần hai.");
+        if (pending(player) != null) {
+            message(player, "§eHãy giải quyết lựa chọn dị năng đang chờ trước.");
             return false;
         }
-        player.addTag(GENE);
-        message(player, "§aGen Siêu Năng: Tốc Độ I và Nhìn Trong Bóng Tối vĩnh viễn.");
+        if (active(player) == PowerKind.GENE) {
+            message(player, "§eBạn đang sở hữu dị năng Gen Siêu Năng.");
+            return false;
+        }
+        if (active(player) == null) {
+            setOne(player, ACTIVE, PowerKind.GENE.id);
+            player.addTag(OWNED + PowerKind.GENE.id);
+            message(player, "§aĐã chọn dị năng Gen Siêu Năng (không điều kiện).");
+        } else {
+            setOne(player, PENDING, PowerKind.GENE.id);
+            message(player, "§bGen Siêu Năng là dị năng RIÊNG. Nhấn phím 1 chọn GIỮ hoặc THAY THẾ.");
+        }
         return true;
     }
 
+    /** Convert saves from v0.2.1's always-on gene without granting two powers. */
+    public static void migrateLegacyGene(ServerPlayer player) {
+        if (!player.getTags().contains(LEGACY_GENE)) return;
+        player.removeTag(LEGACY_GENE);
+        if (active(player) == PowerKind.GENE) return;
+        if (active(player) == null) {
+            setOne(player, ACTIVE, PowerKind.GENE.id);
+            player.addTag(OWNED + PowerKind.GENE.id);
+        } else if (pending(player) == null) {
+            setOne(player, PENDING, PowerKind.GENE.id);
+            message(player, "§eGen Siêu Năng cũ đã được chuyển thành dị năng riêng. Nhấn phím 1 để chọn.");
+        } else {
+            player.getInventory().add(new ItemStack(ModItems.SUPERGENE));
+            message(player, "§eGen Siêu Năng cũ đã được hoàn trả dưới dạng vật phẩm.");
+        }
+    }
+
     public static boolean useContract(ServerPlayer player, String type) {
+        PactKind pact = PactKind.byKey(type);
         PowerKind power = active(player);
+        if (pact == null) return false;
         if (power == null) {
-            message(player, "§cCần có một dị năng trước khi lập khế ước.");
+            message(player, "§cCần sở hữu dị năng có điều kiện để ký khế ước.");
+            return false;
+        }
+        if (power.isGene()) {
+            message(player, "§eGen Siêu Năng là dị năng thụ động; khế ước chỉ dùng cho dị năng có điều kiện.");
             return false;
         }
         if (!PowerEngine.ready(player, power)) {
-            message(player, "§eDị năng vẫn đang hồi chiêu.");
+            message(player, "§eDị năng chưa hồi chiêu, hãy đợi trước khi ký khế ước.");
             return false;
         }
-
-        switch (type) {
-            case "blood" -> {
-                if (player.getHealth() <= 8f) {
-                    message(player, "§cKhế Ước Sinh Mệnh cần hơn 4 tim máu.");
-                    return false;
-                }
-                player.setHealth(player.getHealth() - 8f);
-            }
-            case "hunger" -> {
-                if (player.getFoodData().getFoodLevel() < 10) {
-                    message(player, "§cKhế Ước Sinh Tồn cần ít nhất 5 đùi thức ăn.");
-                    return false;
-                }
-                player.getFoodData().setFoodLevel(player.getFoodData().getFoodLevel() - 10);
-            }
-            case "experience" -> {
-                if (player.experienceLevel < 5) {
-                    message(player, "§cKhế Ước Tri Thức cần ít nhất 5 cấp kinh nghiệm.");
-                    return false;
-                }
-                player.giveExperienceLevels(-5);
-            }
-            default -> { return false; }
+        if (!pact.canPay(player)) {
+            message(player, "§cKhông đủ giá để ký khế ước. Xem tooltip của vật phẩm.");
+            return false;
         }
+        pact.pay(player);
+        // Contract bypasses both activation conditions once, but not cooldown.
         PowerEngine.activate(player, power, true);
-        switch (type) {
-            case "blood" -> PowerEngine.giveEffect(player, "strength", 14, 1);
-            case "hunger" -> PowerEngine.giveEffect(player, "speed", 14, 1);
-            case "experience" -> PowerEngine.giveEffect(player, "resistance", 14, 1);
-            default -> {}
-        }
-        message(player, "§dKhế ước đã thực hiện: bỏ qua điều kiện lần này. Không có phản tác dụng.");
+        pact.reward(player);
+        message(player, "§dĐã ký khế ước " + pact.key + ": kích hoạt dị năng và nhận buff bổ sung.");
         return true;
     }
 
@@ -174,6 +187,8 @@ public final class PowerState {
                 int idx = "waive0".equals(action) ? 0 : 1;
                 if (power == null) {
                     message(player, "§cBạn chưa có dị năng.");
+                } else if (power.isGene()) {
+                    message(player, "§eGen Siêu Năng không có điều kiện để xóa.");
                 } else if (waivedCondition(player, power) != -1) {
                     message(player, "§eMỗi dị năng chỉ có thể xóa vĩnh viễn MỘT điều kiện.");
                 } else if (!hasFragment(player)) {
@@ -196,12 +211,12 @@ public final class PowerState {
                 + (waiting == null ? "" : waiting.id) + "|"
                 + waivedCondition(player, power) + "|"
                 + countFragments(player) + "|"
-                + (player.getTags().contains(GENE) ? "1" : "0") + "|"
+                + (power == PowerKind.GENE ? "1" : "0") + "|"
                 + (power == null ? 0 : PowerEngine.remainingSeconds(player, power));
         ServerPlayNetworking.send(player, new PowerStatePayload(payload));
     }
 
     public static boolean hasGene(ServerPlayer player) {
-        return player.getTags().contains(GENE);
+        return active(player) == PowerKind.GENE;
     }
 }

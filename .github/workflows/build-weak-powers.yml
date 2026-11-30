@@ -36,7 +36,7 @@ jobs:
       - name: Publish build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Super-Weak-Powers-0.2.1-Fabric-1.21.11
+          name: Super-Weak-Powers-0.3.0-Fabric-1.21.11
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar

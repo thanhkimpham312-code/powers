@@ -19,7 +19,7 @@ public final class WeakPowersMod implements ModInitializer {
         ServerPlayNetworking.registerGlobalReceiver(PowerActionPayload.TYPE,
                 (payload, context) -> PowerState.handleAction(context.player(), payload.action()));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
-                PowerState.sendState(handler.player));
+                { PowerState.migrateLegacyGene(handler.player); PowerState.sendState(handler.player); });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTickCount() % 10 != 0) return;
             server.getPlayerList().getPlayers().forEach(PowerEngine::tickPlayer);

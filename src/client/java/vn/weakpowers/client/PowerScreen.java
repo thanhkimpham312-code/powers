@@ -45,7 +45,7 @@ public final class PowerScreen extends Screen {
                     b -> WeakPowersClient.sendAction("keep")).bounds(center - 152, y, 148, 20).build());
             addRenderableWidget(Button.builder(Component.literal("THAY SANG NĂNG LỰC MỚI"),
                     b -> WeakPowersClient.sendAction("replace")).bounds(center + 4, y, 148, 20).build());
-        } else if (power != null && waived == -1) {
+        } else if (power != null && !power.isGene() && waived == -1) {
             addRenderableWidget(Button.builder(Component.literal("XÓA ĐIỀU KIỆN 1 (1 mảnh)"),
                     b -> WeakPowersClient.sendAction("waive0")).bounds(center - 152, y, 148, 20).build());
             addRenderableWidget(Button.builder(Component.literal("XÓA ĐIỀU KIỆN 2 (1 mảnh)"),
@@ -74,18 +74,23 @@ public final class PowerScreen extends Screen {
                 : "NĂNG LỰC: " + power.title, 0xFFFFFFFF);
         if (power != null) {
             draw(g, left, 59, power.effect, 0xFFB2E7FF);
-            draw(g, left, 81, (waived == 0 ? "✓ ĐÃ XÓA: " : "1. ") + power.conditionA,
-                    waived == 0 ? 0xFF9FE29F : 0xFFFFFFFF);
-            draw(g, left, 98, (waived == 1 ? "✓ ĐÃ XÓA: " : "2. ") + power.conditionB,
-                    waived == 1 ? 0xFF9FE29F : 0xFFFFFFFF);
+            if (power.isGene()) {
+                draw(g, left, 81, "Không cần điều kiện kích hoạt.", 0xFF9FE29F);
+                draw(g, left, 98, "Thụ động liên tục - không hồi chiêu.", 0xFF9FE29F);
+            } else {
+                draw(g, left, 81, (waived == 0 ? "✓ ĐÃ XÓA: " : "1. ") + power.conditionA,
+                        waived == 0 ? 0xFF9FE29F : 0xFFFFFFFF);
+                draw(g, left, 98, (waived == 1 ? "✓ ĐÃ XÓA: " : "2. ") + power.conditionB,
+                        waived == 1 ? 0xFF9FE29F : 0xFFFFFFFF);
+            }
             draw(g, left, 118, "Hồi chiêu: " + cooldown + " giây  |  Mảnh dị năng: " + fragments,
                     0xFFE6CF8D);
         }
-        draw(g, left, 137, gene ? "Gen Siêu Năng: ĐÃ CẤY (Tốc Độ I + Nhìn Trong Bóng Tối)"
-                : "Gen Siêu Năng: Chưa cấy", 0xFFB4DEA9);
+        draw(g, left, 137, gene ? "ĐANG DÙNG GEN SIÊU NĂNG - dị năng độc lập"
+                : "Gen Siêu Năng: chế tạo để đổi sang dị năng không điều kiện", 0xFFB4DEA9);
         if (candidate != null) {
             draw(g, left, 152, "Lõi mới: " + candidate.title + " — chọn GIỮ hoặc THAY THẾ", 0xFFFFC48A);
-        } else if (power != null && waived == -1) {
+        } else if (power != null && !power.isGene() && waived == -1) {
             draw(g, left, 152, "Có thể xóa vĩnh viễn một trong hai điều kiện bằng 1 mảnh.", 0xFFCCCCCC);
         }
     }

@@ -1,4 +1,4 @@
-# Siêu Năng Lực Siêu Yếu – v0.2.1
+# Siêu Năng Lực Siêu Yếu – v0.3.0
 
 Mod Minecraft Java **1.21.11** (Fabric). 8 siêu năng lực có điều kiện kích hoạt khó nhưng buff đủ mạnh để hữu dụng. Chơi hoàn toàn một mình, không có độ hiếm, đột biến, phản tác dụng hay boss mới.
 
@@ -42,13 +42,31 @@ Công thức nằm tại `src/main/resources/data/weakpowers/recipe/`:
 
 ## Tải file JAR
 
-Mở [GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml), chọn **Build Super Weak Powers 1.21.11** trên nhánh `main`. Khi build thành công (dấu xanh), tải Artifact `Super-Weak-Powers-0.2.1-Fabric-1.21.11`, giải nén rồi chép JAR vào thư mục `mods` cùng Fabric API dành cho Minecraft Java 1.21.11.
+Mở [GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml), chọn **Build Super Weak Powers 1.21.11** trên nhánh `main`. Khi build thành công (dấu xanh), tải Artifact `Super-Weak-Powers-0.3.0-Fabric-1.21.11`, giải nén rồi chép JAR vào thư mục `mods` cùng Fabric API dành cho Minecraft Java 1.21.11.
 
 **Đây là mã nguồn bản thử nghiệm; file JAR chưa được xác nhận build thành công hoặc thử nghiệm trong game.**
 
-## Bản v0.2.1: texture riêng và sửa menu
+## Bản v0.3.0: texture riêng và sửa menu
 
 - Cả **6 vật phẩm mới** đã có PNG riêng 32×32 pixel, nền trong suốt, không còn mượn texture vanilla.
 - Sửa màn hình thông tin phím **1**: không gọi lại hiệu ứng nền mờ lúc render (tránh lỗi `Can only blur once per frame`).
 - Khi nhận dữ liệu từ server, cập nhật các nút trên màn hình hiện có thay vì mở lại một màn hình mới.
 - Nếu vẫn crash, gửi **crash-reports/*.txt** hoặc **logs/latest.log** để xác định lỗi thực tế.
+
+## v0.3.0 - Dị năng Gen độc lập và 7 Khế Ước
+
+**Gen Siêu Năng** là dị năng thứ 9, **chỉ có thể chế tạo**, KHÔNG gacha. Gen chiếm cùng ô dị năng, thay vì cộng dồn buff với dị năng gacha. Khi chọn, Gen cho Tốc Độ I + Nhìn Trong Bóng Tối liên tục, không cần điều kiện kích hoạt và không có hồi chiêu. Dùng vật phẩm Gen khi đang có dị năng khác rồi mở menu phím **1** để chọn Giữ/Thay.
+
+**Bảy Khế Ước:** cầm vật phẩm và **chuột phải**, kể cả lên khối thường. Mỗi khế ước kích hoạt dị năng có điều kiện hiện tại ngay, bỏ qua cả 2 điều kiện; vẫn phải hết hồi chiêu, không dùng với Gen. Chỉ tiêu hao giá phải trả và 1 vật phẩm khế ước khi đủ điều kiện ký. Sau khi hết buff không có tác dụng phụ.
+
+| Khế Ước | Giá phải trả | Thưởng ngoài việc kích hoạt dị năng |
+|---|---|---|
+| Khế Ước Sinh Mệnh | 4 tim máu (phải còn hơn 4 tim) | Sức Mạnh II, 14 giây |
+| Khế Ước Sinh Tồn | 5 đùi thức ăn (10 điểm đói) | Tốc Độ II, 14 giây |
+| Khế Ước Tri Thức | 5 cấp kinh nghiệm | Kháng Cự II, 14 giây |
+| Khế Ước Hư Không | 2 ngọc Ender trong túi đồ | Tàng Hình I + Tốc Độ I, 16 giây |
+| Khế Ước Hỏa Diệm | 3 bột Blaze trong túi đồ | Kháng Lửa 30 giây + Sức Mạnh I 16 giây |
+| Khế Ước Tinh Thể | 4 mảnh thạch anh tím | Đào Nhanh III + Hấp Thụ I, 20 giây |
+| Khế Ước Thiên Không | 6 lông vũ trong túi đồ | Rơi Chậm 30 giây + Nhảy Cao II 20 giây |
+
+Trong game, di chuột lên từng Khế Ước để đọc **giá, sức mạnh, thời lượng, cách dùng và giới hạn**. Bốn loại mới có texture PNG 32×32 riêng: Hư Không, Hỏa Diệm, Tinh Thể, Thiên Không.

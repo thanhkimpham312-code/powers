@@ -23,11 +23,15 @@ public final class PowerEngine {
 
     public static void tickPlayer(ServerPlayer player) {
         if (!player.isAlive() || player.isSpectator()) return;
-        if (PowerState.hasGene(player) && player.tickCount % 60 == 0) {
-            player.addEffect(new MobEffectInstance(MobEffects.SPEED, 100, 0, true, false));
-            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 280, 0, true, false));
-        }
         PowerKind power = PowerState.active(player);
+        // Supergene is its own selected ability, never an extra passive buff.
+        if (power == PowerKind.GENE) {
+            if (player.tickCount % 60 == 0) {
+                player.addEffect(new MobEffectInstance(MobEffects.SPEED, 100, 0, true, false));
+                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 280, 0, true, false));
+            }
+            return; // No conditions and no cooldown.
+        }
         if (power == null || !ready(player, power)) return;
         int waived = PowerState.waivedCondition(player, power);
         boolean a = check(player, power, 0);
@@ -67,6 +71,7 @@ public final class PowerEngine {
                     : holding(player, Items.ENDER_EYE);
             case SATURATION -> condition == 0 ? player.getFoodData().getFoodLevel() <= 6
                     : holding(player, Items.HONEY_BOTTLE);
+            case GENE -> true;
         };
     }
 
@@ -135,6 +140,7 @@ public final class PowerEngine {
                 }
                 player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 220, 1));
             }
+            case GENE -> { return; } // Passive only, contracts cannot target this power.
             case SATURATION -> {
                 player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 240, 1));
                 player.addEffect(new MobEffectInstance(MobEffects.SATURATION, 1, 0));
