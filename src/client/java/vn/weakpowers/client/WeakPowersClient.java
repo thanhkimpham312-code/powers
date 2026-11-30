@@ -18,9 +18,16 @@ public final class WeakPowersClient implements ClientModInitializer {
             new KeyMapping("key.weakpowers.open", InputConstants.Type.KEYSYM,
                     GLFW.GLFW_KEY_1, CATEGORY));
 
+    private static final KeyMapping CAST_GENE = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.weakpowers.cast", InputConstants.Type.KEYSYM,
+                    GLFW.GLFW_KEY_G, CATEGORY));
+
     @Override
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (CAST_GENE.consumeClick()) {
+                if (client.player != null && client.screen == null) sendAction("activate");
+            }
             while (OPEN_MENU.consumeClick()) {
                 if (client.player != null && client.screen == null) {
                     client.setScreen(new PowerScreen());

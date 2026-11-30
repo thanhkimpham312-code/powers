@@ -1,72 +1,58 @@
-# Siêu Năng Lực Siêu Yếu – v0.3.0
+# Siêu Năng Lực Siêu Yếu v0.4.0
+Minecraft Java **1.21.11**, Fabric Loader + Fabric API.
 
-Mod Minecraft Java **1.21.11** (Fabric). 8 siêu năng lực có điều kiện kích hoạt khó nhưng buff đủ mạnh để hữu dụng. Chơi hoàn toàn một mình, không có độ hiếm, đột biến, phản tác dụng hay boss mới.
+## Hệ thống sức mạnh
 
-## Hệ thống dị năng
+- **10 dị năng gacha**, xác suất ngang nhau; mỗi dị năng thường tự động kích hoạt khi đáp ứng **2 điều kiện** về trạng thái, biome, thời tiết hoặc vật phẩm.
+- Lõi Dị Năng `/give @s weakpowers:power_core` gacha kỹ thuật. Gacha trùng kỹ thuật đã sở hữu -> nhận 1 Mảnh Dị Năng. Một mảnh giúp xóa vĩnh viễn 1 điều kiện của 1 dị năng thường.
+- Nếu gacha ra dị năng khác, **phím 1** mở menu **2 cột song song**: HIỆN TẠI / DỊ NĂNG MỚI, mô tả, điều kiện và hồi chiêu. Bấm GIỮ hoặc THAY. Không có độ hiếm.
+- **3 Gen Siêu Năng ổn định** là **3 dị năng riêng**, chế tạo chứ không có trong gacha. Chúng thay thế hoàn toàn dị năng hiện tại, không cộng dồn. Gen không có điều kiện kích hoạt; nhấn **G** để thi triển, có hồi chiêu riêng.
+- **Phôi Gen Siêu Năng** `/give @s weakpowers:supergene` là nguyên liệu dùng để chế tạo 3 Gen bên dưới, không còn là buff thụ động.
+- Chơi một mình hoàn toàn được. Không có boss mới, phản tác dụng sau buff, đột biến, hay độ hiếm.
 
-- **Lõi Dị Năng** (`/give @s weakpowers:power_core`): gacha một trong 8 năng lực, xác suất ngang nhau. Dùng Lõi lần nữa để gacha tiếp.
-- **Giữ hoặc đổi:** khi gacha ra năng lực chưa từng sở hữu, bấm **phím 1** chọn **GIỮ** hiện tại hoặc **THAY THẾ**.
-- **Mảnh Dị Năng** (`/give @s weakpowers:power_fragment`): gacha trùng năng lực đã từng sở hữu nhận 1 mảnh; dùng 1 mảnh trong menu phím 1 để **xóa vĩnh viễn 1 trong 2 điều kiện** của năng lực, tối đa 1 điều kiện/năng lực.
-- **Gen Siêu Năng** (`/give @s weakpowers:supergene`): cấy một lần để nhận Tốc Độ I và Nhìn Trong Bóng Tối thụ động, không cần điều kiện.
-- **Khế Ước Sinh Mệnh** (`/give @s weakpowers:blood_pact`): tiêu hao 4 tim, kích hoạt năng lực bỏ qua điều kiện một lần và nhận Sức Mạnh II.
-- **Khế Ước Sinh Tồn** (`/give @s weakpowers:hunger_pact`): tiêu hao 5 đùi thức ăn, kích hoạt năng lực bỏ qua điều kiện một lần và nhận Tốc Độ II.
-- **Khế Ước Tri Thức** (`/give @s weakpowers:experience_pact`): tiêu hao 5 cấp XP, kích hoạt năng lực bỏ qua điều kiện một lần và nhận Kháng Cự II.
+| Dị năng gacha | Điều kiện | Kỹ thuật |
+| --- | --- | --- |
+| Hoán Vị Tức Thời | Cầm ngọc Ender; HP ≤50% | Đổi vị trí với quái, kháng cự |
+| Cấm Vực Trì Hoãn | Cúi; cầm đồng hồ | Giảm tốc quái, tăng tốc bản thân |
+| Nghịch Trọng Lực | Rơi nhanh; cầm lông vũ | Quái bay lên, bản thân rơi chậm |
+| Mặt Gương Phản Chiếu | Đứng mưa; cầm tấm kính | Đẩy lùi và làm yếu quái |
+| Bất Khả Tri | Deep Dark; cúi | Tàng hình + tăng tốc |
+| Cộng Hưởng Tinh Thể | Đứng Amethyst; cầm mảnh Amethyst | Xung kích, Đào Nhanh |
+| Nén Không Gian | Y ≤0; cầm Eye of Ender | Hút quái + Strength |
+| Điểm Bão Hòa | Đói ≤6 điểm; cầm chai mật ong | Hồi phục + hấp thụ |
+| **Lôi Điện Tụ Kích** | Trời đang giông; cầm thỏi đồng | Gọi tia sét thực xuống quái gần nhất |
+| **Kết Giới Địa Thạch** | Đứng trên đá; cầm khiên | Tạo bức tường gạch đá 3×2 |
 
-Khế ước tôn trọng hồi chiêu của dị năng. Năng lực đã xóa điều kiện và Gen Siêu Năng được lưu vào nhân vật.
+## Ba Gen Siêu Năng độc lập
 
-## Danh sách 8 năng lực
+| Vật phẩm | Lệnh lấy | Phím G thi triển |
+| --- | --- | --- |
+| Gen Trọng Lực | `/give @s weakpowers:gene_gravity` | Nhấc quái trong 12 block, nhận Slow Falling, hồi 65 giây |
+| Gen Khí Tượng | `/give @s weakpowers:gene_weather` | Tạo giông, gọi sét và kháng lửa, hồi 90 giây |
+| Gen Kiến Tạo | `/give @s weakpowers:gene_matter` | Dựng tường gạch đá 5×3, hồi 65 giây |
 
-| Dị năng | Điều kiện 1 | Điều kiện 2 | Kết quả |
-| --- | --- | --- | --- |
-| Hoán Vị Tức Thời | Cầm Ender Pearl | Máu ≤50% | Đổi vị trí với quái gần nhất, tăng kháng cự |
-| Cấm Vực Trì Hoãn | Cúi người | Cầm đồng hồ | Làm chậm quái, tăng tốc bản thân |
-| Nghịch Trọng Lực | Đang rơi nhanh | Cầm lông vũ | Làm quái bay lên, bản thân rơi chậm |
-| Mặt Gương Phản Chiếu | Đứng dưới mưa | Cầm tấm kính | Đẩy lùi và suy yếu kẻ địch |
-| Bất Khả Tri | Ở Deep Dark | Cúi người | Tàng hình và tăng tốc |
-| Cộng Hưởng Tinh Thể | Đứng trên khối Amethyst | Cầm mảnh Amethyst | Xung kích, đào nhanh, hấp thụ |
-| Nén Không Gian | Y≤0 | Cầm Eye of Ender | Kéo quái, làm chậm, tăng sức đánh |
-| Điểm Bão Hòa | Thanh đói ≤6 | Cầm chai mật ong | Tái sinh, bổ sung dinh dưỡng |
+Cả 3 dùng **Phôi Gen Siêu Năng** làm thành phần chế tạo; có texture PNG 32×32 riêng. Các công thức ở `src/main/resources/data/weakpowers/recipe`.
 
-Các dị năng tự kích hoạt khi thỏa hai điều kiện (hoặc điều kiện còn lại nếu dùng Mảnh Dị Năng xóa một điều kiện). Hồi chiêu khoảng 85–100 giây.
+## Khế Ước Ràng Buộc (Binding Vows)
 
-## Menu phím 1
+**Cầm khế ước, chuột phải** để ký. Phải có dị năng thường và đã hết hồi chiêu; không thể dùng với Gen. Khi ký sẽ **mất tài nguyên và tiêu thụ khế ước ngay**, nhận 60 giây để **tự đáp ứng điều kiện kích hoạt**. Nếu kịp kích hoạt, **lần kỹ thuật đó được cường hóa** và ràng buộc biến mất. Không đáp ứng kịp -> mất giá, không nhận tăng cường. Không chồng nhiều ràng buộc; không bỏ qua điều kiện; không có debuff sau đó.
 
-Nhấn **1** để mở menu thông tin, xem điều kiện, hồi chiêu, mảnh hiện có và Gen đã cấy; chọn giữ/thay năng lực hoặc chọn điều kiện muốn xóa. Phím 1 có thể xung đột hotbar số 1; thay đổi trong Controls nếu cần.
+| Khế ước | Giá phải trả | Cường hóa kỹ thuật |
+| --- | --- | --- |
+| Sinh Mệnh | 4 tim máu | +1 cấp hiệu ứng, tăng lực đẩy, sét có thêm lần |
+| Sinh Tồn | 5 đùi thức ăn | Nhân đôi thời lượng hiệu ứng |
+| Tri Thức | 5 cấp XP | Bán kính tác động tăng lên 14 block |
+| Hư Không | 2 Ender Pearl | Bán kính lên 17 block, tăng tốc khi kích hoạt |
+| Hỏa Diệm | 3 Blaze Powder | Thiêu đốt quái xung quanh, tăng thêm đòn sét |
+| Tinh Thể | 4 Amethyst Shard | +1 cấp buff và kết giới rộng 7 block |
+| Thiên Không | 6 lông vũ | Tăng thời lượng hiệu ứng trọng lực, thêm Slow Falling |
 
-## Công thức chế tạo
+Rê chuột lên vật phẩm để xem giá, cường hóa, giới hạn và cách dùng bằng tiếng Việt/Anh.
 
-Công thức nằm tại `src/main/resources/data/weakpowers/recipe/`:
-- Lõi Dị Năng từ amethyst, diamond, Ender Pearl và redstone.
-- Gen Siêu Năng từ Nether Star, diamond, echo shard và ghast tear.
-- Mỗi khế ước từ sách + nguyên liệu đặc trưng.
+## Tải bản build
 
-## Tải file JAR
+Mở [GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml) -> chọn build thành công trên nhánh `main` -> Artifact **Super-Weak-Powers-0.4.0-Fabric-1.21.11** -> giải nén và cài JAR cùng Fabric API.
 
-Mở [GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml), chọn **Build Super Weak Powers 1.21.11** trên nhánh `main`. Khi build thành công (dấu xanh), tải Artifact `Super-Weak-Powers-0.3.0-Fabric-1.21.11`, giải nén rồi chép JAR vào thư mục `mods` cùng Fabric API dành cho Minecraft Java 1.21.11.
+**Lưu ý:** Sét có thể gây cháy; tường đá là block thật và tồn tại đến khi phá. Sao lưu thế giới thử nghiệm trước khi chơi.
 
-**Đây là mã nguồn bản thử nghiệm; file JAR chưa được xác nhận build thành công hoặc thử nghiệm trong game.**
-
-## Bản v0.3.0: texture riêng và sửa menu
-
-- Cả **6 vật phẩm mới** đã có PNG riêng 32×32 pixel, nền trong suốt, không còn mượn texture vanilla.
-- Sửa màn hình thông tin phím **1**: không gọi lại hiệu ứng nền mờ lúc render (tránh lỗi `Can only blur once per frame`).
-- Khi nhận dữ liệu từ server, cập nhật các nút trên màn hình hiện có thay vì mở lại một màn hình mới.
-- Nếu vẫn crash, gửi **crash-reports/*.txt** hoặc **logs/latest.log** để xác định lỗi thực tế.
-
-## v0.3.0 - Dị năng Gen độc lập và 7 Khế Ước
-
-**Gen Siêu Năng** là dị năng thứ 9, **chỉ có thể chế tạo**, KHÔNG gacha. Gen chiếm cùng ô dị năng, thay vì cộng dồn buff với dị năng gacha. Khi chọn, Gen cho Tốc Độ I + Nhìn Trong Bóng Tối liên tục, không cần điều kiện kích hoạt và không có hồi chiêu. Dùng vật phẩm Gen khi đang có dị năng khác rồi mở menu phím **1** để chọn Giữ/Thay.
-
-**Bảy Khế Ước:** cầm vật phẩm và **chuột phải**, kể cả lên khối thường. Mỗi khế ước kích hoạt dị năng có điều kiện hiện tại ngay, bỏ qua cả 2 điều kiện; vẫn phải hết hồi chiêu, không dùng với Gen. Chỉ tiêu hao giá phải trả và 1 vật phẩm khế ước khi đủ điều kiện ký. Sau khi hết buff không có tác dụng phụ.
-
-| Khế Ước | Giá phải trả | Thưởng ngoài việc kích hoạt dị năng |
-|---|---|---|
-| Khế Ước Sinh Mệnh | 4 tim máu (phải còn hơn 4 tim) | Sức Mạnh II, 14 giây |
-| Khế Ước Sinh Tồn | 5 đùi thức ăn (10 điểm đói) | Tốc Độ II, 14 giây |
-| Khế Ước Tri Thức | 5 cấp kinh nghiệm | Kháng Cự II, 14 giây |
-| Khế Ước Hư Không | 2 ngọc Ender trong túi đồ | Tàng Hình I + Tốc Độ I, 16 giây |
-| Khế Ước Hỏa Diệm | 3 bột Blaze trong túi đồ | Kháng Lửa 30 giây + Sức Mạnh I 16 giây |
-| Khế Ước Tinh Thể | 4 mảnh thạch anh tím | Đào Nhanh III + Hấp Thụ I, 20 giây |
-| Khế Ước Thiên Không | 6 lông vũ trong túi đồ | Rơi Chậm 30 giây + Nhảy Cao II 20 giây |
-
-Trong game, di chuột lên từng Khế Ước để đọc **giá, sức mạnh, thời lượng, cách dùng và giới hạn**. Bốn loại mới có texture PNG 32×32 riêng: Hư Không, Hỏa Diệm, Tinh Thể, Thiên Không.
+**Dữ liệu cũ:** Gen thường `gen_sieu_nang` được chuyển sang Gen Trọng Lực khi chơi bản mới; bản cũ có buff passive ngoài ô năng lực sẽ được chuyển thành lựa chọn trong menu phím 1, không giữ khả năng cộng dồn.

@@ -98,69 +98,76 @@ public final class PowerState {
      * A craftable ninth power, not an additive buff and not in the gacha pool.
      * If another power is equipped, use the existing Keep/Replace menu.
      */
-    public static boolean installGene(ServerPlayer player) {
+    /**
+     * Engineered supergenes are THREE separate selectable abilities, not a
+     * generic passive buff and not stackable with regular gacha abilities.
+     */
+    public static boolean installGene(ServerPlayer player, PowerKind gene) {
+        if (gene == null || !gene.isGene()) return false;
         if (pending(player) != null) {
-            message(player, "§eHãy giải quyết lựa chọn dị năng đang chờ trước.");
+            message(player, "§eQuyết định Giữ/Thay dị năng đang chờ trước.");
             return false;
         }
-        if (active(player) == PowerKind.GENE) {
-            message(player, "§eBạn đang sở hữu dị năng Gen Siêu Năng.");
+        if (active(player) == gene) {
+            message(player, "§eBạn đã sở hữu " + gene.title + ".");
             return false;
         }
         if (active(player) == null) {
-            setOne(player, ACTIVE, PowerKind.GENE.id);
-            player.addTag(OWNED + PowerKind.GENE.id);
-            message(player, "§aĐã chọn dị năng Gen Siêu Năng (không điều kiện).");
+            setOne(player, ACTIVE, gene.id);
+            player.addTag(OWNED + gene.id);
+            message(player, "§aĐã lắp " + gene.title + ". Nhấn G để thi triển.");
         } else {
-            setOne(player, PENDING, PowerKind.GENE.id);
-            message(player, "§bGen Siêu Năng là dị năng RIÊNG. Nhấn phím 1 chọn GIỮ hoặc THAY THẾ.");
+            setOne(player, PENDING, gene.id);
+            message(player, "§bĐã tạo " + gene.title + ". Nhấn phím 1 để so sánh và Giữ/Thay.");
         }
         return true;
     }
 
-    /** Convert saves from v0.2.1's always-on gene without granting two powers. */
+    /** Migrate v0.2.x - v0.3.x generic gene saves to gravity supergene. */
     public static void migrateLegacyGene(ServerPlayer player) {
+        if (findTagValue(player, ACTIVE).equals("gen_sieu_nang")) {
+            setOne(player, ACTIVE, PowerKind.GENE_GRAVITY.id);
+            player.addTag(OWNED + PowerKind.GENE_GRAVITY.id);
+        }
+        if (findTagValue(player, PENDING).equals("gen_sieu_nang")) {
+            setOne(player, PENDING, PowerKind.GENE_GRAVITY.id);
+        }
         if (!player.getTags().contains(LEGACY_GENE)) return;
         player.removeTag(LEGACY_GENE);
-        if (active(player) == PowerKind.GENE) return;
+        if (active(player) == PowerKind.GENE_GRAVITY) return;
         if (active(player) == null) {
-            setOne(player, ACTIVE, PowerKind.GENE.id);
-            player.addTag(OWNED + PowerKind.GENE.id);
+            setOne(player, ACTIVE, PowerKind.GENE_GRAVITY.id);
+            player.addTag(OWNED + PowerKind.GENE_GRAVITY.id);
         } else if (pending(player) == null) {
-            setOne(player, PENDING, PowerKind.GENE.id);
-            message(player, "§eGen Siêu Năng cũ đã được chuyển thành dị năng riêng. Nhấn phím 1 để chọn.");
+            setOne(player, PENDING, PowerKind.GENE_GRAVITY.id);
+            message(player, "§eGen đời cũ được đổi thành Gen Trọng Lực, nhấn 1 để lựa chọn.");
         } else {
-            player.getInventory().add(new ItemStack(ModItems.SUPERGENE));
-            message(player, "§eGen Siêu Năng cũ đã được hoàn trả dưới dạng vật phẩm.");
+            player.getInventory().add(new ItemStack(ModItems.GENE_GRAVITY));
         }
     }
 
+    /** Binding Vow: prepaid 60-second enhancement, NOT a free activation. */
     public static boolean useContract(ServerPlayer player, String type) {
         PactKind pact = PactKind.byKey(type);
-        PowerKind power = active(player);
+        PowerKind kind = active(player);
         if (pact == null) return false;
-        if (power == null) {
-            message(player, "§cCần sở hữu dị năng có điều kiện để ký khế ước.");
+        if (kind == null || kind.isGene()) {
+            message(player, "§cKhế ước chỉ khuếch đại dị năng thường có điều kiện.");
             return false;
         }
-        if (power.isGene()) {
-            message(player, "§eGen Siêu Năng là dị năng thụ động; khế ước chỉ dùng cho dị năng có điều kiện.");
-            return false;
-        }
-        if (!PowerEngine.ready(player, power)) {
-            message(player, "§eDị năng chưa hồi chiêu, hãy đợi trước khi ký khế ước.");
+        if (!PowerEngine.ready(player, kind)) {
+            message(player, "§eChờ hết hồi chiêu trước khi ký ràng buộc.");
             return false;
         }
         if (!pact.canPay(player)) {
-            message(player, "§cKhông đủ giá để ký khế ước. Xem tooltip của vật phẩm.");
+            message(player, "§cKhông đủ cái giá quy định; xem mô tả khế ước.");
             return false;
         }
-        pact.pay(player);
-        // Contract bypasses both activation conditions once, but not cooldown.
-        PowerEngine.activate(player, power, true);
-        pact.reward(player);
-        message(player, "§dĐã ký khế ước " + pact.key + ": kích hoạt dị năng và nhận buff bổ sung.");
-        return true;
+        if (!PowerEngine.canSign(player, kind)) {
+            message(player, "§eĐã có khế ước chờ kích hoạt; không được chồng nhiều khế ước.");
+            return false;
+        }
+        return PowerEngine.sign(player, kind, pact);
     }
 
     public static void handleAction(ServerPlayer player, String action) {
@@ -169,6 +176,7 @@ public final class PowerState {
         PowerKind power = active(player);
         switch (action) {
             case "info" -> {}
+            case "activate" -> PowerEngine.activateGene(player);
             case "keep" -> {
                 if (candidate != null) {
                     setOne(player, PENDING, "");
@@ -211,12 +219,14 @@ public final class PowerState {
                 + (waiting == null ? "" : waiting.id) + "|"
                 + waivedCondition(player, power) + "|"
                 + countFragments(player) + "|"
-                + (power == PowerKind.GENE ? "1" : "0") + "|"
-                + (power == null ? 0 : PowerEngine.remainingSeconds(player, power));
+                + (power != null && power.isGene() ? "1" : "0") + "|"
+                + (power == null ? 0 : PowerEngine.remainingSeconds(player, power)) + "|"
+                + waivedCondition(player, waiting) + "|"
+                + PowerEngine.vowDescription(player);
         ServerPlayNetworking.send(player, new PowerStatePayload(payload));
     }
 
     public static boolean hasGene(ServerPlayer player) {
-        return active(player) == PowerKind.GENE;
+        return active(player) != null && active(player).isGene();
     }
 }
