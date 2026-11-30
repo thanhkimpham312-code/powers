@@ -12,10 +12,10 @@ import vn.weakpowers.ClientPowerCache;
 import vn.weakpowers.PowerKind;
 import vn.weakpowers.PowerState;
 
-/** 50% leaf mining speed, including leaves broken without shears. */
+/** 50% leaf mining speed (Mojang 1.21.11 getDestroySpeed mapping), including leaves broken without shears. */
 @Mixin(Player.class)
 public abstract class LeafMinerMixin {
-    @Inject(method="getBlockBreakingSpeed",at=@At("RETURN"),cancellable=true)
+    @Inject(method="getDestroySpeed",at=@At("RETURN"),cancellable=true)
     private void weakpowers$mineLeaves(BlockState block,CallbackInfoReturnable<Float> cir){
         Player player=(Player)(Object)this;
         if(!block.is(BlockTags.LEAVES))return;
