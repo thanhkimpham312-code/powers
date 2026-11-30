@@ -48,6 +48,9 @@ jobs:
       - name: Compile and package
         run: gradle clean build --no-daemon
 
+      - name: Headless Minecraft server startup smoke test
+        run: bash scripts/smoke_test_server.sh
+
       - name: Verify actual compiled JAR contents
         run: python3 scripts/security_check.py jar build/libs/super-weak-powers-0.7.1.jar
 
