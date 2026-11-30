@@ -21,7 +21,7 @@ public enum PowerKind {
     WIND_BURST("bao_phong","Bạo Phong","Hất quái ra xa bằng áp lực gió.","Độ cao trên Y=100","Cầm lông vũ","Đang chạy nước rút",0),
     VINE_SNARE("moc_tu","Mộc Tù","Dùng mạng nhện phong tỏa quái.","Đứng trên Moss Block","Cầm dây leo","Quái ở gần 6 khối",0),
     ECHO_PULSE("am_vuc","Âm Vực","Sóng âm làm suy yếu và phát sáng quái.","Ở Deep Dark","Cầm Sculk Sensor","Có quái gần",0),
-    WATER_LIFT("thuy_trieu","Thủy Triều Nghịch","Đẩy quái lên bằng dòng nước.","Đang ở dưới nước","Cầm Nautilus Shell","Ở Ocean hoặc River",0);
+    WATER_LIFT("thuy_trieu","Thủy Triều Nghịch","Đẩy quái lên bằng dòng nước.","Đang ở dưới nước","Cầm Nautilus Shell","Ở Ocean hoặc River",0),
 
     GENE_GRAVITY("gen_trong_luc","Gen Trọng Lực","G: điều chỉnh trọng lực phạm vi gần.","","",32),
     GENE_TIME("gen_thoi_gian","Gen Dừng Thời Gian","G: gần như đứng yên quái trong 4 giây.","","",60),
