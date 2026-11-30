@@ -10,11 +10,12 @@ ASSET = Path("src/main/resources/assets/weakpowers")
 RECIPES = Path("src/main/resources/data/weakpowers/recipe")
 ITEMS = [
     "power_core", "power_fragment", "supergene",
-    "gene_gravity", "gene_time", "gene_teleport", "gene_telekinesis",
+    "gene_gravity", "gene_time", "gene_teleport", "gene_space",
+    "gene_fire", "gene_ice", "gene_electric", "gene_heal",
     "blood_pact", "hunger_pact", "experience_pact", "void_pact",
     "ember_pact", "crystal_pact", "sky_pact",
 ]
-REMOVED = ["gene_weather", "gene_matter"]
+REMOVED = ["gene_weather", "gene_matter", "gene_telekinesis"]
 for item in ITEMS:
     definition = ASSET / "items" / f"{item}.json"
     model = ASSET / "models/item" / f"{item}.json"
@@ -53,4 +54,4 @@ for item in REMOVED:
     ):
         assert not path.exists(), f"Retired ability still present: {path}"
 assert len(list(RECIPES.glob("*.json"))) == len(ITEMS) - 1, "Unexpected extra or missing crafting recipes"
-print("Validation OK: 14 item assets, 13 craftable recipes, 1 special gacha-only fragment.")
+print("Validation OK: 18 item assets, 17 craftable recipes, 1 special gacha-only fragment.")

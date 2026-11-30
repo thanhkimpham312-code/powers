@@ -3,13 +3,19 @@
   "id": "weakpowers",
   "version": "${version}",
   "name": "Siêu Năng Lực Siêu Yếu",
-  "description": "Eight conditional powers with solo gacha, contracts, waivers and supergene.",
-  "authors": ["Weak Powers Project"],
+  "description": "16 collectible condition-based powers, 8 mutually exclusive engineered genes and 7 tactical binding vows.",
+  "authors": [
+    "Weak Powers Project"
+  ],
   "environment": "*",
   "license": "MIT",
   "entrypoints": {
-    "main": ["vn.weakpowers.WeakPowersMod"],
-    "client": ["vn.weakpowers.client.WeakPowersClient"]
+    "main": [
+      "vn.weakpowers.WeakPowersMod"
+    ],
+    "client": [
+      "vn.weakpowers.client.WeakPowersClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.18.4",

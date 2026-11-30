@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PIP",
+    "BSB",
+    "PIP"
+  ],
+  "key": {
+    "P": "minecraft:packed_ice",
+    "I": "minecraft:blue_ice",
+    "B": "minecraft:snow_block",
+    "S": "weakpowers:supergene"
+  },
+  "result": {
+    "id": "weakpowers:gene_ice",
+    "count": 1
+  }
+}

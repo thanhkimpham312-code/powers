@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "weakpowers:item/gene_telekinesis"
+    "layer0": "weakpowers:item/gene_heal"
   }
 }

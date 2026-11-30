@@ -2,6 +2,7 @@ package vn.weakpowers;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,284 +24,351 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Conditional powers trigger automatically. Supergenes are stable, exclusive
- * techniques cast with G and never check status/biome/material conditions.
- *
- * A binding vow costs a resource up front and arms exactly ONE enhanced
- * activation within 60s. It NEVER bypasses conditions or cooldown.
+ * All collected normal abilities are checked independently, while one selected
+ * gene casts on G. Special abilities have ZERO base cooldown and must be
+ * rearmed by breaking at least one trigger condition between casts.
  */
 public final class PowerEngine {
-    private static final Map<UUID, Long> NEXT_USE = new HashMap<>();
-    private static final String VOW_PREFIX = "weakpowers.vow.";
-    private static final int VOW_TICKS = 20 * 60;
+    private static final Map<String,Long> COOLDOWNS=new HashMap<>();
+    private static final Map<UUID,Set<PowerKind>> ARMED=new HashMap<>();
+    private static final String VOW_PREFIX="weakpowers.vow.";
+    private static final int VOW_DURATION=20*60;
+    private PowerEngine(){}
 
-    private PowerEngine() {}
+    private record Vow(PactKind pact,long expires,String tag){}
 
-    private record Vow(PactKind pact, PowerKind boundPower, long expires, String tag) {}
-
-    private static Vow vow(ServerPlayer player) {
-        for (String tag : new ArrayList<>(player.getTags())) {
-            if (!tag.startsWith(VOW_PREFIX)) continue;
-            String[] data = tag.substring(VOW_PREFIX.length()).split(":", 3);
-            if (data.length != 3) { player.removeTag(tag); continue; }
-            PactKind pact = PactKind.byKey(data[0]);
-            PowerKind kind = PowerKind.byId(data[1]);
+    private static Vow vow(ServerPlayer p){
+        Vow result=null;
+        for(String tag:new ArrayList<>(p.getTags())){
+            if(!tag.startsWith(VOW_PREFIX))continue;
+            String[] v=tag.substring(VOW_PREFIX.length()).split(":");
+            if(v.length<2){p.removeTag(tag);continue;}
+            PactKind kind=PactKind.byKey(v[0]);
             long expiry;
-            try { expiry = Long.parseLong(data[2]); }
-            catch (NumberFormatException ignored) { player.removeTag(tag); continue; }
-            if (pact == null || kind == null || player.level().getGameTime() >= expiry ||
-                    PowerState.active(player) != kind) {
-                player.removeTag(tag);
-                continue;
+            try{expiry=Long.parseLong(v[v.length-1]);}
+            catch(NumberFormatException e){p.removeTag(tag);continue;}
+            if(kind==null||p.level().getGameTime()>=expiry){
+                p.removeTag(tag);continue;
             }
-            return new Vow(pact, kind, expiry, tag);
+            if(result==null)result=new Vow(kind,expiry,tag);
+            else p.removeTag(tag); // never allow stacked vows
         }
-        return null;
+        return result;
     }
-
-    public static String vowDescription(ServerPlayer player) {
-        Vow current = vow(player);
-        if (current == null) return "Không";
-        long seconds = Math.max(0, (current.expires - player.level().getGameTime() + 19) / 20);
-        return current.pact.key + " (" + seconds + " giây)";
+    public static String vowDescription(ServerPlayer p){
+        Vow v=vow(p);
+        if(v==null)return "Không";
+        long secs=Math.max(0,(v.expires-p.level().getGameTime()+19)/20);
+        return v.pact.title+" ("+secs+"s)";
     }
-
-    /** Validate eligibility before any item or player resource is consumed. */
-    public static boolean canSign(ServerPlayer player, PowerKind kind) {
-        return kind != null && ready(player, kind) && vow(player) == null;
-    }
-
-    public static boolean sign(ServerPlayer player, PowerKind kind, PactKind pact) {
-        if (!canSign(player, kind) || !pact.canPay(player)) return false;
-        // The payment is the trade-off. No refund if the vow expires unused.
-        pact.pay(player);
-        long expiry = player.level().getGameTime() + VOW_TICKS;
-        player.addTag(VOW_PREFIX + pact.key + ":" + kind.id + ":" + expiry);
-        player.displayClientMessage(Component.literal("§dĐã lập ràng buộc " + pact.key +
-                ": 60 giây để kích hoạt đúng điều kiện, sau đó kỹ thuật được cường hóa."), false);
+    public static boolean canSign(ServerPlayer p){return vow(p)==null;}
+    public static boolean sign(ServerPlayer p,PactKind kind){
+        if(kind==null||!canSign(p))return false;
+        // Cost is ONLY a negative status effect or power restriction.
+        kind.applyDrawback(p);
+        p.addTag(VOW_PREFIX+kind.key+":"+(p.level().getGameTime()+VOW_DURATION));
+        p.displayClientMessage(Component.literal("§dĐã ký "+kind.title+
+                ": kỹ thuật kế tiếp trong 60 giây được cường hóa, đổi lại debuff."),false);
         return true;
     }
 
-    public static void tickPlayer(ServerPlayer player) {
-        if (!player.isAlive() || player.isSpectator()) return;
-        // Clean expired vows and those attached to a replaced power.
-        vow(player);
-        PowerKind power = PowerState.active(player);
-        if (power == null || power.isGene() || !ready(player, power)) return;
-        int waived = PowerState.waivedCondition(player, power);
-        if ((waived == 0 || condition(player, power, 0)) &&
-            (waived == 1 || condition(player, power, 1)) &&
-            (!power.hasThirdCondition() || waived == 2 || condition(player, power, 2))) {
-            activate(player, power);
-        }
+    private static String key(ServerPlayer p,PowerKind power){
+        return p.getUUID().toString()+":"+power.id;
     }
-
-    public static boolean ready(ServerPlayer player, PowerKind power) {
-        return player.level().getGameTime() >= NEXT_USE.getOrDefault(player.getUUID(), 0L);
+    public static boolean ready(ServerPlayer p,PowerKind power){
+        return p.level().getGameTime()>=COOLDOWNS.getOrDefault(key(p,power),0L);
     }
-    public static long remainingSeconds(ServerPlayer p, PowerKind power) {
-        return Math.max(0, (NEXT_USE.getOrDefault(p.getUUID(), 0L)
-                - p.level().getGameTime() + 19) / 20);
+    public static long remainingSeconds(ServerPlayer p,PowerKind power){
+        return Math.max(0L,(COOLDOWNS.getOrDefault(key(p,power),0L)
+                -p.level().getGameTime()+19)/20);
     }
-    private static boolean holding(ServerPlayer p, Item item) {
-        return p.getMainHandItem().is(item) || p.getOffhandItem().is(item);
+    private static int cooldownTicks(PowerKind power,Vow v){
+        if(v==null)return power.cooldownSeconds*20;
+        if(power.cooldownSeconds==0)
+            return v.pact.extraCooldownSeconds*20;
+        return Math.max(0,(int)Math.round(power.cooldownSeconds*20*v.pact.cooldown));
     }
-
-    private static boolean condition(ServerPlayer p, PowerKind k, int index) {
-        ServerLevel level = p.level();
-        return switch(k) {
-            case SWAP -> index == 0 ? holding(p, Items.ENDER_PEARL)
-                    : p.getHealth() <= p.getMaxHealth() / 2;
-            case STASIS -> index == 0 ? p.isShiftKeyDown() : holding(p, Items.CLOCK);
-            case GRAVITY -> index == 0 ? !p.onGround() && p.getDeltaMovement().y < -0.45
-                    : holding(p, Items.FEATHER);
-            case MIRROR -> index == 0 ? level.isRainingAt(p.blockPosition())
-                    : holding(p, Items.GLASS_PANE);
-            case VOID -> index == 0 ? level.getBiome(p.blockPosition()).is(Biomes.DEEP_DARK)
-                    : p.isShiftKeyDown();
-            case RESONANCE -> index == 0
-                    ? level.getBlockState(p.blockPosition().below()).is(Blocks.AMETHYST_BLOCK)
-                    : holding(p, Items.AMETHYST_SHARD);
-            case COMPRESS -> index == 0 ? p.blockPosition().getY() <= 0
-                    : holding(p, Items.ENDER_EYE);
-            case SATURATION -> index == 0 ? p.getFoodData().getFoodLevel() <= 6
-                    : holding(p, Items.HONEY_BOTTLE);
-            case LIGHTNING -> index == 0 ? level.isThundering()
-                    : index == 1 ? holding(p, Items.COPPER_INGOT)
-                    : level.getBlockState(p.blockPosition().below()).is(Blocks.COPPER_BLOCK);
-            case WALL -> index == 0 ? level.getBlockState(p.blockPosition().below()).is(Blocks.STONE)
-                    : index == 1 ? holding(p, Items.SHIELD)
-                    : enemies(p, 8).size() >= 2;
+    private static double powerFactor(Vow v){return v==null?1:v.pact.potency;}
+    private static double rangeFactor(Vow v){return v==null?1:v.pact.range;}
+    private static int duration(int ticks,Vow v){
+        return Math.max(1,(int)Math.round(ticks*(v==null?1:v.pact.duration)));
+    }
+    private static int amplifier(int base,Vow v){
+        return Math.max(base,(int)Math.ceil((base+1)*powerFactor(v))-1);
+    }
+    private static void finish(ServerPlayer p,PowerKind power,Vow boost){
+        if(boost!=null)p.removeTag(boost.tag);
+        int ticks=cooldownTicks(power,boost);
+        if(ticks>0)COOLDOWNS.put(key(p,power),p.level().getGameTime()+ticks);
+        else COOLDOWNS.remove(key(p,power));
+        p.displayClientMessage(Component.literal("§d"+power.title+
+                (boost!=null?" §6[KHẾ ƯỚC: "+boost.pact.title+"]":"" )),true);
+        PowerState.sendState(p);
+    }
+    private static boolean holding(ServerPlayer p,Item i){
+        return p.getMainHandItem().is(i)||p.getOffhandItem().is(i);
+    }
+    private static List<Monster> enemies(ServerPlayer p,double range){
+        return p.level().getEntitiesOfClass(Monster.class,
+                new AABB(p.blockPosition()).inflate(range), Monster::isAlive);
+    }
+    private static boolean nearbyWater(ServerPlayer p){
+        ServerLevel level=p.level();
+        BlockPos pos=p.blockPosition();
+        for(BlockPos at:BlockPos.betweenClosed(pos.offset(-4,-1,-4),pos.offset(4,0,4)))
+            if(level.getBlockState(at).is(Blocks.WATER))return true;
+        return false;
+    }
+    private static boolean oceanOrRiver(ServerPlayer p){
+        var biome=p.level().getBiome(p.blockPosition());
+        return biome.is(Biomes.OCEAN)||biome.is(Biomes.RIVER)
+                ||biome.is(Biomes.DEEP_OCEAN)||biome.is(Biomes.COLD_OCEAN)
+                ||biome.is(Biomes.WARM_OCEAN)||biome.is(Biomes.LUKEWARM_OCEAN);
+    }
+    private static boolean condition(ServerPlayer p,PowerKind power,int n){
+        ServerLevel l=p.level();
+        return switch(power){
+            case SWAP -> n==0?holding(p,Items.ENDER_PEARL):p.getHealth()<=p.getMaxHealth()/2;
+            case STASIS -> n==0?p.isShiftKeyDown():holding(p,Items.CLOCK);
+            case GRAVITY -> n==0?!p.onGround()&&p.getDeltaMovement().y<-.45:holding(p,Items.FEATHER);
+            case MIRROR -> n==0?l.isRainingAt(p.blockPosition()):holding(p,Items.GLASS_PANE);
+            case VOID -> n==0?l.getBiome(p.blockPosition()).is(Biomes.DEEP_DARK):p.isShiftKeyDown();
+            case RESONANCE -> n==0?l.getBlockState(p.blockPosition().below()).is(Blocks.AMETHYST_BLOCK)
+                    :holding(p,Items.AMETHYST_SHARD);
+            case COMPRESS -> n==0?p.blockPosition().getY()<=0:holding(p,Items.ENDER_EYE);
+            case SATURATION -> n==0?p.getFoodData().getFoodLevel()<=6:holding(p,Items.HONEY_BOTTLE);
+            case LIGHTNING -> n==0?l.isThundering():n==1?holding(p,Items.COPPER_INGOT)
+                    :l.getBlockState(p.blockPosition().below()).is(Blocks.COPPER_BLOCK);
+            case WALL -> n==0?l.getBlockState(p.blockPosition().below()).is(Blocks.STONE)
+                    :n==1?holding(p,Items.SHIELD):enemies(p,8).size()>=2;
+            case ICE_PATH -> n==0?l.getBlockState(p.blockPosition().below()).is(Blocks.PACKED_ICE)
+                    :n==1?holding(p,Items.SNOWBALL):nearbyWater(p);
+            case FIRE_RING -> n==0?l.dimension()==net.minecraft.world.level.Level.NETHER
+                    :n==1?holding(p,Items.BLAZE_ROD):p.isShiftKeyDown();
+            case WIND_BURST -> n==0?p.getBlockY()>100
+                    :n==1?holding(p,Items.FEATHER):p.isSprinting();
+            case VINE_SNARE -> n==0?l.getBlockState(p.blockPosition().below()).is(Blocks.MOSS_BLOCK)
+                    :n==1?holding(p,Items.VINE):!enemies(p,6).isEmpty();
+            case ECHO_PULSE -> n==0?l.getBiome(p.blockPosition()).is(Biomes.DEEP_DARK)
+                    :n==1?holding(p,Items.SCULK_SENSOR):!enemies(p,10).isEmpty();
+            case WATER_LIFT -> n==0?p.isUnderWater():n==1?holding(p,Items.NAUTILUS_SHELL)
+                    :oceanOrRiver(p);
             default -> false;
         };
     }
 
-    private static List<Monster> enemies(ServerPlayer p, double distance) {
-        return p.level().getEntitiesOfClass(Monster.class,
-                new AABB(p.blockPosition()).inflate(distance), Monster::isAlive);
-    }
-    private static void effect(ServerPlayer p, net.minecraft.core.Holder<MobEffect> type,
-                               int ticks, int amp) {
-        p.addEffect(new MobEffectInstance(type, ticks, amp));
-    }
-    private static double potency(Vow v) {return v == null ? 1.0 : v.pact.potency;}
-    private static double areaFactor(Vow v) {return v == null ? 1.0 : v.pact.range;}
-    private static double durationFactor(Vow v) {return v == null ? 1.0 : v.pact.duration;}
-    private static double cooldownFactor(Vow v) {return v == null ? 1.0 : v.pact.cooldown;}
-
-    private static int time(int ticks, Vow v) {
-        return Math.max(1, (int)Math.round(ticks * durationFactor(v)));
-    }
-    private static int amp(int base, Vow v) {
-        return Math.max(base, (int)Math.ceil((base + 1) * potency(v)) - 1);
-    }
-    private static double radius(Vow v) {
-        return 8.0 * areaFactor(v);
-    }
-    private static int cooldownTicks(PowerKind power, Vow v) {
-        return Math.max(20, (int)Math.round(power.cooldownSeconds * 20.0 * cooldownFactor(v)));
-    }
-    private static int wallWidth(int baseWidth, Vow v) {
-        int width = Math.max(baseWidth, (int)Math.ceil(baseWidth * potency(v)));
-        return width % 2 == 0 ? width + 1 : width;
-    }
-    private static void strike(ServerLevel level, Vec3 pos) {
-        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-        if (bolt != null) {
-            bolt.setPos(pos.x, pos.y, pos.z);
-            level.addFreshEntity(bolt);
-        }
-    }
-
-    /** Create a material barrier only in air and loaded chunks, preserving chests/buildings. */
-    private static int wall(ServerPlayer p, int width, int height, int distance) {
-        ServerLevel level = p.level();
-        Direction forward = p.getDirection();
-        Direction side = forward.getClockWise();
-        BlockPos base = p.blockPosition().relative(forward, distance);
-        int placed = 0;
-        for (int dx = -(width / 2); dx <= width / 2; dx++) {
-            for (int dy = 0; dy < height; dy++) {
-                BlockPos at = base.relative(side, dx).above(dy);
-                if (!level.hasChunkAt(at) || !level.getBlockState(at).isAir()) continue;
-                level.setBlockAndUpdate(at, Blocks.STONE_BRICKS.defaultBlockState());
-                placed++;
+    public static void tickPlayer(ServerPlayer p){
+        if(!p.isAlive()||p.isSpectator())return;
+        vow(p); // clear expired vows; no periodic debuff when expired
+        Set<PowerKind> fired=ARMED.computeIfAbsent(p.getUUID(),
+                unused->EnumSet.noneOf(PowerKind.class));
+        for(PowerKind power:PowerState.ownedNormals(p)){
+            int waived=PowerState.waivedCondition(p,power);
+            boolean all=true;
+            int conditions=power.hasThirdCondition()?3:2;
+            for(int n=0;n<conditions;n++){
+                if(n!=waived&&!condition(p,power,n)){all=false;break;}
+            }
+            if(!all){fired.remove(power);continue;}
+            if(!ready(p,power))continue;
+            if(power.isSpecial()&&fired.contains(power))continue;
+            Vow buff=vow(p);
+            if(activateNormal(p,power,buff)) {
+                if(power.isSpecial())fired.add(power);
+                finish(p,power,buff);
             }
         }
-        return placed;
     }
 
-    /** Normal powers only. Vow applies to the next SUCCESSFUL activation. */
-    private static void activate(ServerPlayer p, PowerKind power) {
-        if (!ready(p, power) || power.isGene()) return;
-        Vow bound = vow(p);
-        Vow boost = bound != null && bound.boundPower == power ? bound : null;
-        double r = radius(boost);
-        List<Monster> mobs = enemies(p, r);
-        switch (power) {
+    private static void effect(ServerPlayer p,net.minecraft.core.Holder<MobEffect> effect,
+                               int ticks,int amp){
+        p.addEffect(new MobEffectInstance(effect,ticks,amp));
+    }
+    private static void strike(ServerLevel level,Vec3 pos){
+        LightningBolt bolt=EntityType.LIGHTNING_BOLT.create(level,EntitySpawnReason.TRIGGERED);
+        if(bolt!=null){bolt.setPos(pos.x,pos.y,pos.z);level.addFreshEntity(bolt);}
+    }
+    private static int wall(ServerPlayer p,int width,int height,int distance){
+        ServerLevel level=p.level();
+        Direction forward=p.getDirection(),side=forward.getClockWise();
+        BlockPos base=p.blockPosition().relative(forward,distance);
+        int count=0;
+        for(int x=-width/2;x<=width/2;x++)
+            for(int y=0;y<height;y++){
+                BlockPos at=base.relative(side,x).above(y);
+                if(level.hasChunkAt(at)&&level.getBlockState(at).isAir()){
+                    level.setBlockAndUpdate(at,Blocks.STONE_BRICKS.defaultBlockState());count++;
+                }
+            }
+        return count;
+    }
+    private static boolean freezeWater(ServerPlayer p,Vow v){
+        ServerLevel level=p.level();
+        BlockPos center=p.blockPosition();
+        int count=0,max=(int)Math.min(8,4*rangeFactor(v));
+        for(BlockPos at:BlockPos.betweenClosed(center.offset(-max,-1,-max),center.offset(max,0,max))){
+            if(count>=Math.min(45,(int)(12*powerFactor(v)*rangeFactor(v))))break;
+            if(level.hasChunkAt(at)&&level.getBlockState(at).is(Blocks.WATER)){
+                level.setBlockAndUpdate(at,Blocks.FROSTED_ICE.defaultBlockState());count++;
+            }
+        }
+        return count>0;
+    }
+    private static boolean fireRing(ServerPlayer p,Vow v){
+        ServerLevel level=p.level();
+        BlockPos center=p.blockPosition().relative(p.getDirection(),3);
+        int amount=0,ring=(int)Math.max(1,Math.min(3,Math.ceil(rangeFactor(v))));
+        for(int x=-ring;x<=ring;x++)for(int z=-ring;z<=ring;z++){
+            if(Math.abs(x)!=ring&&Math.abs(z)!=ring)continue;
+            BlockPos at=center.offset(x,0,z);
+            if(level.hasChunkAt(at)&&level.getBlockState(at).isAir()
+                    &&!level.getBlockState(at.below()).isAir()){
+                level.setBlockAndUpdate(at,Blocks.FIRE.defaultBlockState());amount++;
+            }
+        }
+        return amount>0;
+    }
+    private static boolean vineSnare(ServerPlayer p,Vow v){
+        ServerLevel level=p.level();
+        int placed=0;
+        for(Monster mob:enemies(p,6*rangeFactor(v))){
+            BlockPos at=mob.blockPosition();
+            if(level.hasChunkAt(at)&&level.getBlockState(at).isAir()){
+                level.setBlockAndUpdate(at,Blocks.COBWEB.defaultBlockState());placed++;
+            }
+        }
+        return placed>0;
+    }
+    private static boolean activateNormal(ServerPlayer p,PowerKind power,Vow v){
+        double area=8*rangeFactor(v),force=powerFactor(v);
+        List<Monster> mobs=enemies(p,area);
+        switch(power){
             case SWAP -> {
-                if (mobs.isEmpty()) return;
-                Monster target = mobs.stream().min(Comparator.comparingDouble(p::distanceToSqr))
-                        .orElse(null);
-                if (target == null) return;
-                Vec3 before = p.position(), destination = target.position();
-                p.teleportTo(p.level(), destination.x, destination.y, destination.z,
-                        Set.of(), p.getYRot(), p.getXRot(), false);
-                target.setPos(before.x, before.y, before.z);
-                effect(p, MobEffects.RESISTANCE, time(160, boost), amp(0, boost));
+                if(mobs.isEmpty())return false;
+                Monster mob=mobs.stream().min(Comparator.comparingDouble(p::distanceToSqr)).orElse(null);
+                if(mob==null)return false;
+                Vec3 from=p.position(),to=mob.position();
+                p.teleportTo(p.level(),to.x,to.y,to.z,Set.of(),p.getYRot(),p.getXRot(),false);
+                mob.setPos(from.x,from.y,from.z);
+                effect(p,MobEffects.RESISTANCE,duration(160,v),amplifier(0,v));
             }
             case STASIS -> {
-                for (Monster mob : mobs) mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,
-                        time(160, boost), amp(4, boost)));
-                effect(p, MobEffects.SPEED, time(160, boost), amp(1, boost));
+                for(Monster mob:mobs)
+                    mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,duration(160,v),
+                            amplifier(4,v)));
+                effect(p,MobEffects.SPEED,duration(160,v),amplifier(1,v));
             }
             case GRAVITY -> {
-                for (Monster mob : mobs) mob.addEffect(new MobEffectInstance(MobEffects.LEVITATION,
-                        time(100, boost), 0));
-                effect(p, MobEffects.SLOW_FALLING, time(240, boost), 0);
+                if(mobs.isEmpty())return false;
+                for(Monster mob:mobs)
+                    mob.addEffect(new MobEffectInstance(MobEffects.LEVITATION,duration(100,v),
+                            amplifier(0,v)));
+                effect(p,MobEffects.SLOW_FALLING,duration(240,v),0);
             }
             case MIRROR -> {
-                for (Monster mob : mobs) {
-                    Vec3 delta = mob.position().subtract(p.position()).normalize();
-                    double knock = 1.8 * potency(boost);
-                    mob.push(delta.x * knock, 0.35, delta.z * knock);
-                    mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,
-                            time(200, boost), amp(1, boost)));
+                if(mobs.isEmpty())return false;
+                for(Monster mob:mobs){
+                    Vec3 d=mob.position().subtract(p.position()).normalize();
+                    mob.push(d.x*1.8*force,.35,d.z*1.8*force);
+                    mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,duration(200,v),
+                            amplifier(1,v)));
                 }
-                effect(p, MobEffects.RESISTANCE, time(200, boost), amp(1, boost));
+                effect(p,MobEffects.RESISTANCE,duration(200,v),amplifier(1,v));
             }
             case VOID -> {
-                effect(p, MobEffects.INVISIBILITY, time(300, boost), 0);
-                effect(p, MobEffects.SPEED, time(300, boost), amp(1, boost));
+                effect(p,MobEffects.INVISIBILITY,duration(300,v),0);
+                effect(p,MobEffects.SPEED,duration(300,v),amplifier(1,v));
             }
             case RESONANCE -> {
-                for (Monster mob : mobs) {
-                    Vec3 d = mob.position().subtract(p.position()).normalize();
-                    mob.push(d.x * 1.5, 0.25, d.z * 1.5);
+                for(Monster mob:mobs){
+                    Vec3 d=mob.position().subtract(p.position()).normalize();
+                    mob.push(d.x*1.5*force,.25,d.z*1.5*force);
                 }
-                effect(p, MobEffects.HASTE, time(320, boost), amp(2, boost));
-                effect(p, MobEffects.ABSORPTION, time(320, boost), amp(0, boost));
+                effect(p,MobEffects.HASTE,duration(320,v),amplifier(2,v));
+                effect(p,MobEffects.ABSORPTION,duration(320,v),amplifier(0,v));
             }
             case COMPRESS -> {
-                for (Monster mob : mobs) {
-                    Vec3 d = p.position().subtract(mob.position()).normalize();
-                    mob.push(d.x * 1.6, 0.1, d.z * 1.6);
-                    mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,
-                            time(220, boost), amp(1, boost)));
+                for(Monster mob:mobs){
+                    Vec3 d=p.position().subtract(mob.position()).normalize();
+                    mob.push(d.x*1.6*force,.1,d.z*1.6*force);
+                    mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,duration(220,v),
+                            amplifier(1,v)));
                 }
-                effect(p, MobEffects.STRENGTH, time(220, boost), amp(1, boost));
+                effect(p,MobEffects.STRENGTH,duration(220,v),amplifier(1,v));
             }
             case SATURATION -> {
-                effect(p, MobEffects.REGENERATION, time(240, boost), amp(1, boost));
-                effect(p, MobEffects.SATURATION, 1, 0);
-                effect(p, MobEffects.ABSORPTION, time(240, boost), amp(0, boost));
+                effect(p,MobEffects.REGENERATION,duration(240,v),amplifier(1,v));
+                effect(p,MobEffects.SATURATION,1,0);
+                effect(p,MobEffects.ABSORPTION,duration(240,v),amplifier(0,v));
             }
             case LIGHTNING -> {
-                if (mobs.isEmpty()) return;
-                Monster nearest = mobs.stream().min(Comparator.comparingDouble(p::distanceToSqr))
-                        .orElse(null);
-                if (nearest == null) return;
-                int times = Math.min(4, (int)Math.ceil(potency(boost)));
-                for (int i = 0; i < times; i++) strike(p.level(), nearest.position());
+                if(mobs.isEmpty())return false;
+                Monster target=mobs.stream().min(Comparator.comparingDouble(p::distanceToSqr)).orElse(null);
+                if(target==null)return false;
+                for(int i=0;i<Math.min(3,(int)Math.ceil(force));i++)strike(p.level(),target.position());
             }
             case WALL -> {
-                int width = wallWidth(3, boost);
-                int height = Math.min(5, (int)Math.ceil(2 * potency(boost)));
-                int distance = Math.min(8, Math.max(3, (int)Math.round(3 * areaFactor(boost))));
-                if (wall(p, width, height, distance) == 0) return;
+                int width=(int)Math.ceil(3*force);
+                if(width%2==0)width++;
+                if(wall(p,Math.min(9,width),2,(int)Math.round(3*rangeFactor(v)))==0)return false;
             }
-            default -> { return; }
+            case ICE_PATH -> {if(!freezeWater(p,v))return false;}
+            case FIRE_RING -> {if(!fireRing(p,v))return false;}
+            case WIND_BURST -> {
+                if(mobs.isEmpty())return false;
+                for(Monster mob:mobs){
+                    Vec3 d=mob.position().subtract(p.position()).normalize();
+                    mob.push(d.x*2.5*force,.45,d.z*2.5*force);
+                }
+            }
+            case VINE_SNARE -> {if(!vineSnare(p,v))return false;}
+            case ECHO_PULSE -> {
+                if(mobs.isEmpty())return false;
+                for(Monster mob:mobs){
+                    mob.addEffect(new MobEffectInstance(MobEffects.GLOWING,duration(200,v),0));
+                    mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,duration(200,v),amplifier(1,v)));
+                }
+            }
+            case WATER_LIFT -> {
+                if(mobs.isEmpty())return false;
+                for(Monster mob:mobs)mob.addEffect(
+                        new MobEffectInstance(MobEffects.LEVITATION,duration(120,v),amplifier(1,v)));
+                effect(p,MobEffects.DOLPHINS_GRACE,duration(150,v),0);
+            }
+            default -> {return false;}
         }
-
-        // One tactical vow is consumed only if a technique actually succeeded.
-        if (boost != null) p.removeTag(boost.tag);
-        NEXT_USE.put(p.getUUID(), p.level().getGameTime() + cooldownTicks(power, boost));
-        p.displayClientMessage(Component.literal("§dKỹ thuật: " + power.title +
-                (boost != null ? " §6[KHẾ ƯỚC TĂNG CƯỜNG]" : "")), true);
-        PowerState.sendState(p);
+        return true;
     }
 
-    /** Teleport horizontally to the farthest safe, loaded location. Never enter solid blocks. */
-    private static boolean teleportForward(ServerPlayer player, int maxDistance) {
-        ServerLevel level = player.level();
-        Vec3 look = player.getLookAngle();
-        double h = Math.hypot(look.x, look.z);
-        if (h < 0.01) return false;
-        for (int d = maxDistance; d >= 3; d--) {
-            BlockPos anchor = BlockPos.containing(
-                    player.getX() + look.x / h * d, player.getY(),
-                    player.getZ() + look.z / h * d);
-            for (int dy = 1; dy >= -1; dy--) {
-                BlockPos feet = anchor.above(dy);
-                if (!level.hasChunkAt(feet) || !level.hasChunkAt(feet.below())) continue;
-                if (level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()
-                        && !level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty()) {
-                    player.teleportTo(level, feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5,
-                            Set.of(), player.getYRot(), player.getXRot(), false);
+    private static boolean teleportForward(ServerPlayer player,int maxDistance){
+        ServerLevel level=player.level();
+        Vec3 look=player.getLookAngle();
+        double h=Math.hypot(look.x,look.z);
+        if(h<.01)return false;
+        Vec3 start=player.getEyePosition();
+        Vec3 destination=start.add(look.x/h*maxDistance,0,look.z/h*maxDistance);
+        BlockHitResult hit=level.clip(new ClipContext(start,destination,
+                ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));
+        if(hit.getType()!=HitResult.Type.MISS)
+            maxDistance=Math.max(0,Math.min(maxDistance,(int)start.distanceTo(hit.getLocation())-1));
+        for(int d=maxDistance;d>=2;d--){
+            BlockPos base=BlockPos.containing(player.getX()+look.x/h*d,
+                    player.getY(),player.getZ()+look.z/h*d);
+            for(int dy=1;dy>=-1;dy--){
+                BlockPos feet=base.above(dy);
+                if(!level.hasChunkAt(feet)||!level.hasChunkAt(feet.below()))continue;
+                if(level.getBlockState(feet).isAir()
+                        &&level.getBlockState(feet.above()).isAir()
+                        &&!level.getBlockState(feet.below()).getCollisionShape(level,feet.below()).isEmpty()){
+                    player.teleportTo(level,feet.getX()+.5,feet.getY(),feet.getZ()+.5,
+                            Set.of(),player.getYRot(),player.getXRot(),false);
                     return true;
                 }
             }
@@ -308,68 +376,74 @@ public final class PowerEngine {
         return false;
     }
 
-    /** Manual key G: strong crafted supergenes, no world-state triggers. */
-    public static void activateGene(ServerPlayer player) {
-        PowerKind power = PowerState.active(player);
-        if (power == null || !power.isGene() || !player.isAlive() || player.isSpectator()) return;
-        if (!ready(player, power)) {
-            player.displayClientMessage(Component.literal("§eGen còn hồi " +
-                    remainingSeconds(player, power) + " giây."), true);
+    /** Stable genes: no activation conditions; only one equipped gene is usable. */
+    public static void activateGene(ServerPlayer p){
+        if(!p.isAlive()||p.isSpectator())return;
+        PowerKind gene=PowerState.active(p);
+        if(gene==null||!gene.isGene())return;
+        if(!ready(p,gene)){
+            p.displayClientMessage(Component.literal("§eGen đang hồi: "
+                    +remainingSeconds(p,gene)+" giây."),true);
             return;
         }
-        Vow signed = vow(player);
-        Vow boost = signed != null && signed.boundPower == power ? signed : null;
-        ServerLevel level = player.level();
-        switch (power) {
+        Vow boost=vow(p);
+        double area=10*rangeFactor(boost),force=powerFactor(boost);
+        List<Monster> mobs=enemies(p,area);
+        switch(gene){
             case GENE_GRAVITY -> {
-                for (Monster mob : enemies(player, 15 * areaFactor(boost))) {
-                    mob.addEffect(new MobEffectInstance(MobEffects.LEVITATION,
-                            time(160, boost), amp(1, boost)));
-                }
-                effect(player, MobEffects.SLOW_FALLING, time(300, boost), 0);
+                for(Monster mob:mobs)mob.addEffect(new MobEffectInstance(
+                        MobEffects.LEVITATION,duration(110,boost),amplifier(0,boost)));
+                effect(p,MobEffects.SLOW_FALLING,duration(140,boost),0);
             }
             case GENE_TIME -> {
-                List<Monster> mobs = enemies(player, 14 * areaFactor(boost));
-                if (mobs.isEmpty()) {
-                    player.displayClientMessage(Component.literal("§eKhông có quái để đình chỉ chuyển động."), true);
-                    return;
+                if(mobs.isEmpty())return;
+                for(Monster mob:mobs){
+                    mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,duration(80,boost),6));
+                    mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,duration(80,boost),
+                            amplifier(2,boost)));
                 }
-                for (Monster mob : mobs) {
-                    // Slowness V+ simulates a near-stop without freezing server ticks.
-                    mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, time(160, boost), 5));
-                    mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, time(160, boost), amp(3, boost)));
-                }
-                effect(player, MobEffects.RESISTANCE, time(160, boost), amp(1, boost));
             }
             case GENE_TELEPORT -> {
-                int reach = Math.min(32, (int)Math.round(14 * areaFactor(boost) * potency(boost)));
-                if (!teleportForward(player, reach)) {
-                    player.displayClientMessage(Component.literal("§eKhông có điểm đáp an toàn trước mặt."), true);
+                if(!teleportForward(p,Math.min(28,(int)Math.round(12*rangeFactor(boost)*force)))){
+                    p.displayClientMessage(Component.literal("§eKhông có điểm đáp an toàn."),true);
                     return;
                 }
-                effect(player, MobEffects.RESISTANCE, time(100, boost), amp(0, boost));
+                effect(p,MobEffects.RESISTANCE,duration(60,boost),0);
             }
-            case GENE_TELEKINESIS -> {
-                List<Monster> mobs = enemies(player, 16 * areaFactor(boost));
-                if (mobs.isEmpty()) {
-                    player.displayClientMessage(Component.literal("§eKhông có quái để điều khiển."), true);
-                    return;
+            case GENE_SPACE -> {
+                for(Monster mob:mobs){
+                    Vec3 d=mob.position().subtract(p.position()).normalize();
+                    mob.push(d.x*2*force,.3,d.z*2*force);
                 }
-                for (Monster mob : mobs) {
-                    Vec3 pull = player.position().subtract(mob.position()).normalize();
-                    double force = 1.9 * potency(boost);
-                    mob.push(pull.x * force, 0.45, pull.z * force);
+                effect(p,MobEffects.RESISTANCE,duration(120,boost),0);
+            }
+            case GENE_FIRE -> {
+                if(mobs.isEmpty())return;
+                for(Monster mob:mobs)mob.setRemainingFireTicks(duration((int)(80*force),boost));
+                effect(p,MobEffects.FIRE_RESISTANCE,duration(160,boost),0);
+            }
+            case GENE_ICE -> {
+                if(mobs.isEmpty())return;
+                for(Monster mob:mobs)
+                    mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,
+                            duration(160,boost),amplifier(3,boost)));
+            }
+            case GENE_ELECTRIC -> {
+                if(mobs.isEmpty())return;
+                for(Monster mob:mobs){
+                    mob.addEffect(new MobEffectInstance(MobEffects.GLOWING,duration(170,boost),0));
+                    mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,
+                            duration(170,boost),amplifier(1,boost)));
                     mob.addEffect(new MobEffectInstance(MobEffects.LEVITATION,
-                            time(90, boost), amp(0, boost)));
+                            duration(18,boost),0));
                 }
-                effect(player, MobEffects.RESISTANCE, time(100, boost), amp(0, boost));
+            }
+            case GENE_HEAL -> {
+                effect(p,MobEffects.REGENERATION,duration(150,boost),amplifier(1,boost));
+                effect(p,MobEffects.ABSORPTION,duration(150,boost),0);
             }
             default -> {return;}
         }
-        if (boost != null) player.removeTag(boost.tag);
-        NEXT_USE.put(player.getUUID(), level.getGameTime() + cooldownTicks(power, boost));
-        player.displayClientMessage(Component.literal("§bGen: " + power.title +
-                (boost != null ? " §6[KHẾ ƯỚC TĂNG CƯỜNG]" : "")), true);
-        PowerState.sendState(player);
+        finish(p,gene,boost);
     }
 }

@@ -46,20 +46,20 @@ jobs:
         run: gradle clean build --no-daemon
 
       - name: Verify actual compiled JAR contents
-        run: python3 scripts/security_check.py jar build/libs/super-weak-powers-0.5.1.jar
+        run: python3 scripts/security_check.py jar build/libs/super-weak-powers-0.6.0.jar
 
       - name: Produce independent SHA-256 checksum
         run: |
           mkdir -p dist
-          cp build/libs/super-weak-powers-0.5.1.jar dist/
+          cp build/libs/super-weak-powers-0.6.0.jar dist/
           cd dist
-          sha256sum super-weak-powers-0.5.1.jar > SHA256SUMS.txt
+          sha256sum super-weak-powers-0.6.0.jar > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
 
       - name: Upload verified JAR with SHA-256
         uses: actions/upload-artifact@v4
         with:
-          name: Super-Weak-Powers-0.5.1-Verified-Fabric-1.21.11
+          name: Super-Weak-Powers-0.6.0-Verified-Fabric-1.21.11
           path: dist/*
           if-no-files-found: error
           retention-days: 30
@@ -76,7 +76,7 @@ jobs:
       - name: Download the JAR already built with read-only permissions
         uses: actions/download-artifact@v4
         with:
-          name: Super-Weak-Powers-0.5.1-Verified-Fabric-1.21.11
+          name: Super-Weak-Powers-0.6.0-Verified-Fabric-1.21.11
           path: dist
 
       - name: Check SHA-256 a second time
@@ -85,4 +85,4 @@ jobs:
       - name: GitHub-signed build provenance attestation
         uses: actions/attest@v4
         with:
-          subject-path: dist/super-weak-powers-0.5.1.jar
+          subject-path: dist/super-weak-powers-0.6.0.jar

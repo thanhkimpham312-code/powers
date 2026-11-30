@@ -1,85 +1,76 @@
-# Siêu Năng Lực Siêu Yếu v0.5.1
+# Siêu Năng Lực Siêu Yếu — v0.6.0
+Minecraft Java **1.21.11** / Fabric. Mod chơi được hoàn toàn một mình, không độ hiếm gacha, không boss mới.
 
-Minecraft **Java 1.21.11**, Fabric Loader + Fabric API.
+## Cơ chế mới
 
-**Khái niệm:** Dị năng thường tương đối mạnh nhưng khó kích hoạt; Gen Siêu Năng là các kỹ thuật mạnh, quen thuộc và hoạt động ổn định, không có điều kiện kích hoạt. Chơi được hoàn toàn một mình, không độ hiếm, không boss mới.
+- **16 dị năng thường có thể sưu tầm và sở hữu đồng thời.** Sử dụng Lõi Dị Năng để gacha; tất cả có xác suất như nhau. Dị năng chưa có sẽ được thêm vào bộ sưu tập mà **không thay thế** dị năng đã có.
+- Gacha trùng dị năng thường đã sở hữu = **1 Mảnh Dị Năng**. Dùng mảnh qua menu để xóa vĩnh viễn 1 điều kiện của một dị năng. Không thể chế tạo Mảnh Dị Năng.
+- Dị năng thường **tự kích hoạt** khi đáp ứng đúng điều kiện. Có thể dùng nhiều loại cùng lúc. Các dị năng đặc biệt **không có hồi chiêu mặc định**; người chơi phải làm điều kiện chuyển từ không thỏa sang thỏa để kích hoạt lại — có thể combo khéo léo.
+- Các buff dễ spam (cúi + cầm đồng hồ, đứng Deep Dark + cúi...) có hồi chiêu 20–45 giây để tránh duy trì vô hạn.
+- **8 Gen Siêu Năng** là phương án ổn định: chỉ **trang bị 1 Gen** tại một thời điểm, nhấn **G** để thi triển, không phải đáp ứng điều kiện. Gen không xóa hoặc chặn 16 dị năng thường đã sưu tầm.
+- Đổi Gen bằng cách dùng vật phẩm Gen mới, mở menu **phím 1** để so sánh **hai cột** và Giữ/Thay. Nếu Giữ, trả lại vật phẩm Gen mới; nếu Thay, Gen cũ trả vào túi đồ (chỉ trang bị 1).
+- Menu phím 1 giờ cho phép lật từng dị năng đã sưu tầm, xem hai/ba điều kiện và xóa điều kiện theo từng dị năng. Nút bấm ở **dải riêng phía dưới**, không đè lên văn bản.
 
-## Cơ chế gacha và menu
+## 16 dị năng thường
 
-- **Lõi Dị Năng**: chuột phải để gacha 1 trong **10 dị năng thường**, xác suất bằng nhau.
-- Gacha trùng dị năng đã từng sở hữu: được **1 Mảnh Dị Năng**. Mảnh **không chế tạo được**, chỉ nhận qua gacha trùng.
-- Gacha dị năng mới: nhấn **1** mở giao diện **hai cột so sánh**, chọn **Giữ** hoặc **Thay**.
-- 1 Mảnh Dị Năng có thể xóa **vĩnh viễn đúng 1 điều kiện kích hoạt của mỗi dị năng thường**; kể cả kỹ thuật có 3 điều kiện cũng chỉ được xóa 1.
-- Có thể đổi phím 1/G trong phần Controls.
+| Dị năng | Điều kiện | Kết quả | Hồi chiêu gốc |
+|---|---|---|---|
+| Hoán Vị Tức Thời | Cầm Ender Pearl; còn tối đa 50% máu | Đổi vị trí với quái | Không |
+| Cấm Vực Trì Hoãn | Cúi và cầm Clock | Làm chậm quái, tăng tốc bản thân | 20s |
+| Nghịch Trọng Lực | Rơi nhanh, cầm Feather | Quái bay lên, bản thân rơi chậm | Không |
+| Mặt Gương Phản Chiếu | Đứng dưới mưa, cầm Glass Pane | Đẩy và làm yếu quái | Không |
+| Bất Khả Tri | Deep Dark, đang cúi | Tàng hình và tăng tốc | 22s |
+| Cộng Hưởng Tinh Thể | Đứng trên Amethyst Block, cầm Amethyst Shard | Xung kích, đào nhanh | 20s |
+| Nén Không Gian | Y≤0, cầm Eye of Ender | Kéo quái, tăng Strength | 20s |
+| Điểm Bão Hòa | Đói ≤6, cầm Honey Bottle | Tái sinh, tăng no | 45s |
+| **Lôi Điện Tụ Kích** | Đang giông; cầm Copper Ingot; đứng trên Copper Block | Gọi sét xuống quái | Không |
+| **Kết Giới Địa Thạch** | Trên Stone; cầm Shield; có ít nhất 2 quái gần | Dựng tường đá 3×2 | Không |
+| **Băng Lộ** | Trên Packed Ice; cầm Snowball; có nước trong 4 block | Đóng băng nước thành Frosted Ice | Không |
+| **Hỏa Trận** | Ở Nether; cầm Blaze Rod; cúi | Dựng vòng lửa phía trước | Không |
+| **Bạo Phong** | Y>100; cầm Feather; chạy nước rút | Đẩy quái bằng sức gió | Không |
+| **Mộc Tù** | Trên Moss Block; cầm Vine; quái gần | Tạo mạng nhện trói quái | Không |
+| **Âm Vực** | Deep Dark; cầm Sculk Sensor; quái gần | Làm yếu và phát sáng quái | Không |
+| **Thủy Triều Nghịch** | Ở dưới nước; cầm Nautilus Shell; Ocean/River | Nâng quái lên, tăng lướt nước | Không |
 
-## 10 dị năng gacha
+Những dị năng gây thay đổi block thực sự cần **3 điều kiện**, khó hơn buff đơn thuần. Để dùng lại kỹ thuật không hồi chiêu: rời block đặc biệt, ngừng cúi, chuyển vật phẩm khỏi tay, hay làm mất một điều kiện rồi tái lập. Không có giới hạn hồi chiêu nếu không kích hoạt khế ước tạo hạn chế riêng.
 
-| Dị năng | Điều kiện bắt buộc | Kỹ thuật |
+## 8 Gen Siêu Năng — lựa chọn an toàn và ổn định
+
+| Gen | Kỹ thuật phím G | Hồi chiêu |
 |---|---|---|
-| Hoán Vị Tức Thời | Cầm Ender Pearl; máu ≤ 50% | Đổi chỗ với quái gần nhất, tăng kháng cự |
-| Cấm Vực Trì Hoãn | Cúi; cầm đồng hồ | Làm chậm quái, bản thân tăng tốc |
-| Nghịch Trọng Lực | Đang rơi nhanh; cầm lông vũ | Cho quái bay lên, bản thân rơi chậm |
-| Mặt Gương Phản Chiếu | Đứng dưới mưa; cầm tấm kính | Đẩy và làm yếu quái, tăng kháng cự |
-| Bất Khả Tri | Deep Dark; đang cúi | Tàng hình, tăng tốc |
-| Cộng Hưởng Tinh Thể | Đứng trên Amethyst Block; cầm Amethyst Shard | Xung kích, đào nhanh, hấp thụ |
-| Nén Không Gian | Y ≤ 0; cầm Eye of Ender | Kéo quái, làm chậm và tăng sức đánh |
-| Điểm Bão Hòa | Đói ≤ 6 điểm; cầm chai mật ong | Tái sinh và hấp thụ |
-| **Lôi Điện Tụ Kích** | **Trời giông; cầm thỏi đồng; đứng trên khối đồng** | Gọi tia sét xuống quái gần nhất |
-| **Kết Giới Địa Thạch** | **Đứng trên đá; cầm khiên; có ít nhất 2 quái thù địch trong phạm vi 8 khối** | Dựng tường đá 3×2 |
+| Trọng Lực | Nâng quái gần, rơi chậm | 32s |
+| Dừng Thời Gian | Gần như đứng yên quái trong 4 giây (không đóng băng server) | 60s |
+| Dịch Chuyển | Dịch chuyển khoảng 12 block theo hướng nhìn đến nơi an toàn | 24s |
+| Không Gian | Tạo sóng xung kích đẩy lùi | 25s |
+| Hỏa Năng | Thiêu đốt quái, cho kháng lửa ngắn | 28s |
+| Băng Năng | Làm chậm mạnh quái gần | 32s |
+| Điện Năng | Gây choáng ngắn, đánh dấu và làm yếu quái | 28s |
+| Tái Tạo | Hồi máu và tăng hấp thụ vừa phải | 44s |
 
-Kỹ thuật tác động trực tiếp lên thế giới có **3 điều kiện** (kỹ thuật khác có 2). Điều kiện không được thỏa sẽ không kích hoạt; không mất hồi chiêu. Tường là block thật; sét có thể gây cháy. Sao lưu thế giới thử nghiệm.
+**Gen Điều Khiển Từ Xa đã loại bỏ.** Gen Dịch Chuyển có texture mới PNG 32×32 trong suốt, đã sửa trạng thái ô tím-đen. Tất cả 8 Gen có icon và công thức riêng; sử dụng **Phôi Gen Siêu Năng** để chế tạo. Vật phẩm Gen cũ không còn trong game có thể biến mất khi mở world mới — nên sao lưu world cũ.
 
-## 4 Gen Siêu Năng mạnh (không nằm trong gacha)
+## 7 Khế Ước Ràng Buộc
 
-| Gen | Công dụng, nhấn G | Hồi chiêu |
+Khế ước không yêu cầu phí bằng máu, XP, thức ăn, Ender Pearl hay nguyên liệu **khi kích hoạt**: **cái giá hoàn toàn là debuff lên người chơi hoặc sự hạn chế của dị năng**. Vẫn cần chế tạo vật phẩm khế ước. Cầm khế ước và **chuột phải**; tiêu thụ 1 khế ước, chịu debuff ngay. Kỹ thuật thường hoặc Gen đầu tiên kích hoạt thành công trong 60 giây được cường hóa. Nếu hết hạn mà chưa dùng thì mất quyền cường hóa. Không chồng khế ước.
+
+| Khế ước | Cường hóa | Cái giá chiến thuật |
 |---|---|---|
-| **Gen Trọng Lực** | Nâng quái trong vòng 15 khối, cho bản thân rơi chậm | 65 giây |
-| **Gen Dừng Thời Gian** | Gần như đóng băng và làm yếu quái trong phạm vi 14 khối, 8 giây; không dừng server ticks | 115 giây |
-| **Gen Dịch Chuyển** | Dịch chuyển tối đa 14 khối về trước tới vị trí có nền và đủ chỗ trống | 45 giây |
-| **Gen Điều Khiển Từ Xa** | Kéo và làm quái bay lên trong phạm vi 16 khối | 70 giây |
+| **Bộc Phát** | Cường độ x1,85 | Slowness II trong 10 giây |
+| **Trường Hiệu** | Thời lượng x2 | Hunger II 25 giây |
+| **Viễn Vực** | Tầm x2,1 | Blindness 7 giây |
+| **Ẩn Tầm** | Cường độ x1,35; tầm x1,65 | Darkness 13 giây; thời lượng kỹ thuật x0,7 |
+| **Quá Tải** | Cường độ x1,7 | Weakness II 12 giây; Glowing 15 giây; thời lượng x0,65 |
+| **Phong Ấn** | Cường độ x1,5; tầm x1,3; thời lượng x1,4 | Slowness II 20 giây; hồi chiêu x1,9; kỹ thuật 0 hồi chiêu bị khóa 15 giây |
+| **Gia Tốc** | Hồi chiêu x0,45 | Weakness II 17 giây; thời lượng x0,5 |
 
-Gen được **chế tạo từ Phôi Gen Siêu Năng**, có texture riêng và thay thế hoàn toàn dị năng trước đó. Gen không có điều kiện kích hoạt, nhưng vẫn có hồi chiêu. **Gen Khí Tượng và Gen Kiến Tạo đã bị loại bỏ**. Dị năng người chơi lưu từ v0.4 được chuyển lần lượt sang Gen Dừng Thời Gian/Gen Dịch Chuyển; vật phẩm cũ không còn tồn tại trong registry, nên cần sao lưu trước khi cập nhật.
+Các phép nhân ảnh hưởng hiệu ứng tương ứng khi kỹ thuật có thông số tầm, thời gian, cường độ. Đối với chiêu không hồi chiêu, chỉ Phong Ấn mới đặt thêm 15 giây hồi chiêu, như một phần của khế ước.
 
-## 7 Khế Ước Ràng Buộc chiến thuật
+## Chế tạo
 
-**Cầm và chuột phải** để ký. Khế ước áp dụng cho **bất kỳ dị năng nào, kể cả bốn Gen**. Trả chi phí và nhận debuff ngay lập tức; trong **60 giây** tiếp theo, lần kích hoạt thành công của kỹ thuật hiện tại được **khuếch đại**. Dị năng thường vẫn phải đáp ứng điều kiện; Gen vẫn phải nhấn G. Nếu không thi triển được trước hạn, mất chi phí. Không thể chồng nhiều khế ước.
+Có **17 công thức**: Lõi Dị Năng, Phôi Gen, 8 Gen và 7 Khế Ước. Nằm trong `src/main/resources/data/weakpowers/recipe/`. **Mảnh Dị Năng không chế tạo được** vì chỉ lấy từ gacha trùng. Quy trình GitHub Actions tự kiểm tra toàn bộ 18 texture/model, các công thức hợp lệ và không còn file Điều Khiển Từ Xa.
 
-| Khế ước | Giá và debuff người chơi | Buff dị năng / cái giá về chỉ số |
-|---|---|---|
-| Sinh Mệnh | 4 tim + Weakness II 15s | Cường độ x1.8, hồi chiêu x1.35 |
-| Sinh Tồn | 5 đùi thức ăn + Slowness II 20s | Cường độ x1.2, tầm x1.25, thời lượng x1.6 |
-| Tri Thức | 5 cấp XP + Weakness I 25s | Tầm x1.75, cường độ x1.15, hồi chiêu x1.25 |
-| Hư Không | 2 Ender Pearl + Blindness 8s | Tầm x2, cường độ x1.3, thời lượng x0.7, hồi chiêu x1.15 |
-| Hỏa Diệm | 3 Blaze Powder + Weakness II 20s | Cường độ x1.75, tầm x1.15, thời lượng x0.7, hồi chiêu x1.3 |
-| Tinh Thể | 4 Amethyst Shard + Slowness II 25s | Cường độ x1.5, tầm x1.35, thời lượng x1.5, hồi chiêu x1.5 |
-| Thiên Không | 6 lông vũ + Weakness II 15s | Hồi chiêu x0.55, tầm x1.3, cường độ x1.15, thời lượng x0.8 |
+## Cài đặt
 
-Chỉ số mang tính **cơ chế chung**, không phải thêm riêng buff không liên quan: tầm ảnh hưởng/quãng dịch chuyển, cấp hiệu ứng, thời gian, kích thước tường, số lần sét, lực kéo và hồi chiêu đều chịu ảnh hưởng phù hợp. Tooltip trên mỗi khế ước nêu rõ từng lợi ích và bất lợi.
+Minecraft Java 1.21.11, Fabric Loader và Fabric API phù hợp. Vào [GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml), chọn lượt build **v0.6.0** có dấu xanh, tải `Super-Weak-Powers-0.6.0-Verified-Fabric-1.21.11`. Giải nén, lấy file `super-weak-powers-0.6.0.jar` vào thư mục `mods`, chỉ giữ **một** phiên bản Super Weak Powers trong thư mục mod. File tải có SHA256SUMS và chứng thực nguồn gốc GitHub.
 
-## Chế tạo toàn bộ vật phẩm (trừ Mảnh Dị Năng)
-
-Công thức nằm ở `src/main/resources/data/weakpowers/recipe/`. Gồm:
-
-- **Lõi Dị Năng**: kim cương, ngọc Ender, thạch anh tím, redstone.
-- **Phôi Gen Siêu Năng**: Nether Star, kim cương, Echo Shard và Ghast Tear.
-- **4 Gen**: Phôi Gen + nguyên liệu chủ đề (đồng hồ/Echo Shard/Eye of Ender cho thời gian; Ender Pearl/Eye of Ender/kim cương cho dịch chuyển; Amethyst/Echo Shard/Ender Pearl cho điều khiển từ xa; Obsidian/Iron cho trọng lực).
-- **7 Khế Ước**: sách ở giữa, nguyên liệu đặc trưng ở bốn cạnh: Redstone, chai mật ong, Bottle o' Enchanting, Ender Pearl, Blaze Powder, Amethyst Shard hoặc Feather.
-- **Mảnh Dị Năng**: **không có công thức**, chỉ từ gacha trùng.
-
-Có kiểm tra tự động trong `scripts/validate_assets.py` để xác minh đủ recipe, mô hình và texture PNG 32×32 cho 14 vật phẩm.
-
-## Build
-
-Vào [GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml) → chọn build có dấu xanh ở `main` → tải Artifacts `Super-Weak-Powers-0.5.1-Verified-Fabric-1.21.11`. Giải nén file `.jar` vào thư mục `mods` cùng Fabric API cho Minecraft Java 1.21.11.
-
-Build thành công không thay thế bước kiểm tra trong thế giới thật.
-
-
-## Bản phân phối xác minh v0.5.1
-
-Build này bổ sung kiểm tra tĩnh mã nguồn, kiểm tra cấu trúc JAR, checksum SHA-256 và chứng thực xuất xứ bằng GitHub Actions. **Chức năng gameplay không đổi so với v0.5.0.**
-
-- Artifact tải về chứa **super-weak-powers-0.5.1.jar** cùng **SHA256SUMS.txt**.
-- Sau khi tải, so sánh SHA-256 hoặc kiểm tra chứng thực bằng `gh attestation verify super-weak-powers-0.5.1.jar -R thanhkimpham312-code/powers`.
-- Xem [SECURITY.md](SECURITY.md) để hiểu chi tiết các bước kiểm chứng và cách xử lý cảnh báo trình duyệt/antivirus.
-- Một tệp JAR vẫn có thể bị Chrome/Windows cảnh báo do là tệp có thể thực thi chưa có uy tín tải xuống. Không tắt phần mềm bảo vệ; nếu báo tên mã độc cụ thể, đừng cài đặt cho tới khi điều tra được.
+**Cảnh báo:** Kỹ thuật gọi sét, dựng tường, Hỏa Trận, Mộc Tù thay đổi thế giới thật. Nên sao lưu world trước khi chơi bản cập nhật lớn. Build thành công chưa thay thế việc kiểm thử trực tiếp trong game.
