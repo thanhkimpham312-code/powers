@@ -1,4 +1,4 @@
-# Siêu Năng Lực Siêu Yếu — v0.7.0
+# Siêu Năng Lực Siêu Yếu — v0.7.1
 
 Minecraft Java **1.21.11**, Fabric Loader + Fabric API. Chơi hoàn toàn một mình, không độ hiếm gacha, không boss mới.
 
@@ -74,7 +74,12 @@ Các khế ước vẫn có thể dùng với hệ dị năng **hoặc** hệ Ge
 - Có **17 công thức chế tạo** (tất cả trừ Mảnh Dị Năng).
 - Không có item mới cho nội tại Lâm Thủ/Khắc Tinh Nhện: chúng nằm trong pool gacha Lõi Dị Năng.
 - Quy trình GitHub Actions kiểm tra JSON, texture, công thức, mã nguồn, JAR, SHA-256 và chứng thực GitHub.
-- File v0.7.0: [GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml), artifact **Super-Weak-Powers-0.7.0-Verified-Fabric-1.21.11**.
+- File v0.7.1: [GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml), artifact **Super-Weak-Powers-0.7.1-Verified-Fabric-1.21.11**.
 - Giải nén và giữ **duy nhất** JAR mới cùng Fabric API trong `mods`. Sao lưu world vì dữ liệu sở hữu được giới hạn ba ô.
 
 **Lưu ý:** Build được không có nghĩa đã kiểm thử thực tế trong Minecraft. Sét, lửa và tường có thể làm thay đổi công trình, nên thử nghiệm trên world sao lưu.
+
+
+## v0.7.1: sửa crash khi vào game
+
+Minecraft 1.21.11 dùng Mojang mappings cho `Player.getDestroySpeed(BlockState)`. Bản trước vô tình dùng tên Yarn `getBlockBreakingSpeed` trong mixin Lâm Thủ nên Loader không tìm ra phương thức khi khởi động, khiến game crash trước khi vào menu. Bản sửa dùng đúng `getDestroySpeed`. Không cần tắt mod khác. Nếu gặp lỗi khác, gửi tiếp `latest.log`.
