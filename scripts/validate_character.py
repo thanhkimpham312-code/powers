@@ -11,7 +11,7 @@ mod=(main/"CharacterMod.java").read_text()
 screen=(client/"CharacterScreen.java").read_text()
 keys=(client/"CharacterClient.java").read_text()
 classes=re.findall(r'^    ([A-Z]+)\("[a-z]+","',kind,re.M)
-assert classes==["WIND","FLAME","STONE"],classes
+assert classes==["ASSASSIN","WIND","FLAME","STONE"],classes
 assert all(f"case {name} ->" in engine for name in classes)
 assert "CharacterKind.byId" in engine
 assert 'p.getTags()' in engine and 'p.addTag(SELECTED+choice.id)' in engine
@@ -20,11 +20,26 @@ assert "DataComponents.CUSTOM_NAME" in engine
 assert "COSTUME+kind.id" in engine
 assert "if(old!=null&&changeSecondsLeft(p)>0)" in engine
 assert "CAST_UNTIL" in engine and "CHANGE_UNTIL" in engine
+assert "ASSASSIN_HP_ID" in engine
+assert "ASSASSIN_HP_MODIFIER" in engine
+assert "MobEffects.SPEED,60,1" in engine
+assert "MobEffects.HERO_OF_THE_VILLAGE,60,2" in engine
+assert "getFoodLevel()>15" in engine
+assert "SON_READY" in engine and "consumeSonBlock" in engine
+assert "ServerLivingEntityEvents.ALLOW_DAMAGE" in mod
+mixin=Path("src/main/java/vn/characterstyles/mixin/EnchantmentMenuMixin.java").read_text()
+assert "0.80f" in mixin
+assert "CharacterKind.ASSASSIN" in mixin
+assert "before+1" in mixin and "getMaxLevel()" in mixin
+assert "clickMenuButton" in mixin
+assert "characterstyles.mixins.json" in Path("src/main/resources/fabric.mod.json").read_text()
 assert "ServerPlayNetworking.send" in engine
 assert "ServerTickEvents.END_SERVER_TICK" in mod
 assert "GLFW_KEY_C" in keys and "GLFW_KEY_R" in keys
 assert 'CharacterClient.sendAction("select:"+kind.id)' in screen
-assert "select.active=!isSelected&&changeLeft==0" in screen  # buttons honor character-change cooldown
+assert "select.active=!isSelected&&changeLeft==0" in screen
+assert "cardX(i)" in screen and "cardY(i)" in screen
+assert "isAssassinSelected()" in keys and "GLFW_KEY_1" in keys  # buttons honor character-change cooldown
 metadata=json.loads(Path("src/main/resources/fabric.mod.json").read_text())
 assert metadata["id"]=="characterstyles"
 assert "weakpowers" not in str(metadata)
@@ -32,4 +47,4 @@ for name in ("vi_vn","en_us"):
     lang=json.loads((Path("src/main/resources/assets/characterstyles/lang")/f"{name}.json").read_text())
     assert "key.characterstyles.menu" in lang
     assert "key.characterstyles.cast" in lang
-print("Character mod assertions passed: 3 characters, C+R controls, selection, cooldown, costumes.")
+print("Character mod assertions passed: 4 characters including toandaden, SON 1 key, hp/hunger, enchant, cooldown.")

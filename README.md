@@ -1,38 +1,39 @@
-# Character Styles — Mod nhân vật Minecraft 1.21.11
+# Character Styles — v0.2.0
 
-**Bản 0.1.0 • Fabric Loader + Fabric API • Mod hoàn toàn độc lập với Siêu Năng Lực Siêu Yếu.**
+Mod **Minecraft Java 1.21.11 • Fabric**, tách biệt và cài song song được với **Siêu Năng Lực Siêu Yếu**. Mã nguồn trên nhánh `character-mod` của repository `powers`, không thay đổi nhánh `main`.
 
-Mỗi người chơi **chỉ chọn được một nhân vật tại một thời điểm**. Bạn có thể chuyển nhân vật sau 30 giây (để tránh lạm dụng đổi liên tục). Chọn bằng **phím C**, tung chiêu bằng **phím R**, toàn bộ quyền lợi và cooldown được xác thực trên server. Không cần gacha, boss hay mạng nhiều người để chơi.
+## Nhân vật đầu tiên: toandaden — Sát Thủ
 
-## 3 nhân vật — 3 phong cách
+| Thuộc tính | Giá trị |
+|---|---|
+| Tên nhân vật | **toandaden (Sát Thủ)** |
+| Máu tối đa | **5 tim (10 HP)**, thay vì 10 tim bình thường |
+| Thanh đói tối đa | **15 điểm đói**, thay vì 20 (giao diện đói Minecraft vẫn có thể hiển thị 20 nấc nhưng bị giới hạn 15) |
+| Nội tại | **Speed II** và **Hero of the Village III** thường trực khi chọn nhân vật |
+| Chuyên môn enchant | Khi dùng **bàn phù phép**, mỗi lượt enchant thành công có **80% xác suất tăng thêm 1 cấp** cho các phù phép nhận được, **không vượt cấp tối đa vanilla**; không tác động lên sửa đồ ở đe/anvil hoặc lệnh `/enchant` |
+| Kỹ năng đặc biệt | **SON** — nhấn **phím 1** để kích hoạt lớp bảo vệ **chặn đúng một đòn tấn công tiếp theo** từ quái thù địch hoặc người chơi khác (bao gồm đạn được xác định chủ sở hữu) |
+| Hồi chiêu SON | **60 giây**, tính từ khi kích hoạt. Không thể chồng SON khi đang có lớp chặn |
+| Phạm vi SON | Lớp bảo vệ duy trì tới khi có một đòn hợp lệ, đổi nhân vật hoặc chết; **không chặn** sát thương rơi, lửa, ngạt hay môi trường |
+| Ngoại hình | Áo da **đen** được tặng lần đầu chọn, không tự đè lên giáp; aura **khói đen** |
 
-| Nhân vật | Phong cách | Nội tại | Kỹ năng R | Hồi chiêu | Dấu hiệu ngoại hình |
-|---|---|---|---|---|---|
-| **Kiếm Khách Gió** | Cơ động, cận chiến áp sát | Speed I khi đang chạy nước rút | **Lướt Phong**: lao nhẹ theo hướng nhìn, đẩy quái bán kính 6 khối, Speed II 5 giây | 14 giây | Áo da **xanh lơ** + aura **mây trắng** |
-| **Pháp Sư Lửa** | Khống chế vùng, mạnh khi có nhiều quái | Fire Resistance khi dùng nhân vật | **Viêm Hoàn**: đốt quái trong 8 khối, chủ động tạo vòng hạt lửa; cần có ít nhất 1 quái | 22 giây | Áo da **đỏ cam** + aura **ngọn lửa** |
-| **Hộ Vệ Đá** | Đỡ đòn, hỗ trợ tự sinh tồn | Resistance I khi dùng nhân vật | **Địa Chấn**: Absorption II 9 giây, Resistance II 6 giây, Slowness III lên quái xung quanh | 26 giây | Áo da **xám bạc** + aura **tia chí mạng** |
+**Cách dùng:** Nhấn **C** mở menu, chọn `toandaden`, sau đó nhấn **1** để kích hoạt **SON**. Khi đòn tấn công của kẻ địch bị chặn, hiển thị thông báo. Trên bàn enchant, hiệu ứng tăng cấp là xác suất, không đảm bảo mọi lượt; các phép đã ở cấp tối đa không được tăng thêm.
 
-**Ngoại hình:** Mỗi nhân vật được tặng **một áo da đã nhuộm màu độc quyền** ngay lần đầu chọn (không tự trang bị đè lên giáp của bạn). Áo nằm trong túi đồ, bạn có thể mặc để hiện ngoại hình đặc trưng. Mỗi lựa chọn còn có hiệu ứng hạt đặc trưng nhìn thấy trong thế giới game và chủ đề màu riêng trong GUI. **Chưa thay model 3D hoặc skin nhân vật hoàn chỉnh** trong bản đầu; đây là nền tảng để bổ sung bộ trang phục/model riêng sau.
+**Lưu ý phím 1:** Minecraft mặc định cũng dùng phím **1** để chọn ô hotbar đầu tiên. Nếu bị trùng hoặc khiến bạn chọn nhầm ô, vào **Options → Controls → Key Binds** để đổi phím chọn Hotbar Slot 1 hoặc gán SON sang phím khác. Mod vẫn mặc định SON là 1.
 
-### Cách chơi
+## Ba nhân vật khác (giữ nguyên)
 
-- Mở thế giới chơi đơn, nhấn **C** và chọn một trong 3 nhân vật.
-- Nếu thích màu áo nhân vật, mở túi và **mặc áo da được tặng**; nếu bạn đang mặc giáp khác, game không tự thay.
-- Nhấn **R** khi chiến đấu để dùng chiêu riêng. Hồi chiêu hiện trong menu C và thanh hành động.
-- Chuyển nhân vật bằng menu C sau 30 giây; bộ kỹ năng cũ bị thay bằng bộ kỹ năng nhân vật mới. Mỗi nhân vật chỉ tặng áo lần đầu.
-- Quyền chọn nhân vật lưu trong **scoreboard tags** của người chơi nên duy trì khi thoát vào lại world. Hồi chiêu phiên chơi hiện lưu tạm trong bộ nhớ máy chủ.
+| Nhân vật | Nội tại | Kỹ năng phím **R** | Hồi chiêu |
+|---|---|---|---|
+| Kiếm Khách Gió | Speed I khi chạy nước rút | Lướt Phong: đẩy quái, lướt nhẹ và tăng tốc | 14 giây |
+| Pháp Sư Lửa | Kháng lửa | Viêm Hoàn: đốt quái gần, yêu cầu có mục tiêu | 22 giây |
+| Hộ Vệ Đá | Resistance I | Địa Chấn: tăng giáp tạm và làm chậm quái | 26 giây |
+
+Mỗi nhân vật có áo da nhuộm màu và hiệu ứng hạt riêng. Chỉ được sở hữu **một nhân vật tại một thời điểm**, đổi nhân vật phải chờ 30 giây. Các kỹ năng và đổi nhân vật được kiểm tra phía server; đổi nhân vật không tự làm mới thời gian hồi kỹ năng.
 
 ## Cài đặt
 
-1. Minecraft Java **1.21.11**, Fabric Loader và Fabric API đúng bản.
-2. Vào **GitHub Actions** của nhánh `character-mod`, chọn build có dấu tích xanh và tải artifact **Character-Styles-0.1.0-Fabric-1.21.11**.
-3. Giải nén để lấy `character-styles-0.1.0.jar` và `SHA256SUMS.txt`.
-4. Chép JAR vào thư mục `mods`. Mod này **có ID khác hoàn toàn (`characterstyles`)** với `weakpowers`, vì vậy có thể cài song song.
+1. Cài Minecraft Java **1.21.11**, Fabric Loader và Fabric API tương thích.
+2. Mở [GitHub Actions của Character Styles](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml?query=branch%3Acharacter-mod) và tải artifact **Character-Styles-0.2.0-Fabric-1.21.11** từ lượt build thành công.
+3. Giải nén, chép file `character-styles-0.2.0.jar` vào `mods`. Xóa file `character-styles-0.1.0.jar` cũ để tránh xung đột. Không cần xóa `super-weak-powers` vì hai mod có ID khác nhau.
 
-## An toàn & giới hạn
-
-- Chỉ sử dụng Minecraft, Fabric Loader và Fabric API; không có truy cập mạng riêng, không chạy tiến trình ngoài hoặc đọc ghi tệp hệ điều hành.
-- CI kiểm tra mã nguồn, đóng gói JAR, khởi động thử server Fabric và tạo SHA-256/chứng thực GitHub.
-- Chưa kiểm thử đồ họa với toàn bộ mod của bạn hoặc server nhiều người. Nên sao lưu world trước khi cài hoặc nâng cấp.
-
-**Mã nguồn hiện ở nhánh `character-mod` của repository `powers`, hoàn toàn tách biệt với nhánh `main` của mod Siêu Năng Lực Siêu Yếu.**
+GitHub Actions kiểm tra mã nguồn/JAR, thử khởi động máy chủ Fabric và chứng thực SHA-256. **Khởi động thành công chưa thay thế việc thử thao tác enchant, SON và giao diện trực tiếp trong game.** Sao lưu world trước khi cập nhật.
