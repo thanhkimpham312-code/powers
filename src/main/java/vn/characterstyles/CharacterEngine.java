@@ -6,6 +6,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -25,6 +30,11 @@ import vn.characterstyles.network.CharacterStatePayload;
 public final class CharacterEngine {
     private static final String SELECTED="characterstyles.selected.";
     private static final String COSTUME="characterstyles.costume.";
+    private static final String SON_READY="characterstyles.son.armed";
+    private static final Identifier ASSASSIN_HP_ID=
+            Identifier.fromNamespaceAndPath("characterstyles","toandaden_five_hearts");
+    private static final AttributeModifier ASSASSIN_HP_MODIFIER=
+            new AttributeModifier(ASSASSIN_HP_ID,-10.0,AttributeModifier.Operation.ADD_VALUE);
     private static final Map<UUID,Long> CAST_UNTIL=new HashMap<>();
     private static final Map<UUID,Long> CHANGE_UNTIL=new HashMap<>();
     private static final int CHANGE_LOCK=30*20;
@@ -53,6 +63,39 @@ public final class CharacterEngine {
         ServerPlayNetworking.send(p,new CharacterStatePayload(
                 (kind==null?"":kind.id)+"|"+secondsLeft(p)+"|"+changeSecondsLeft(p)));
     }
+    /**
+     * SON cancels exactly one incoming attack from a monster or another
+     * player, including attributed projectiles. Environmental damage remains.
+     */
+    public static boolean consumeSonBlock(ServerPlayer p,DamageSource source){
+        if(selected(p)!=CharacterKind.ASSASSIN
+                ||!p.getTags().contains(SON_READY))return false;
+        if(!(source.getEntity() instanceof Monster)
+                &&!(source.getEntity() instanceof ServerPlayer))return false;
+        if(source.getEntity()==p)return false;
+        p.removeTag(SON_READY);
+        p.level().sendParticles(ParticleTypes.SMOKE,p.getX(),p.getY()+1,p.getZ(),
+                35,.5,.8,.5,.035);
+        p.displayClientMessage(Component.literal("§8SON §ađã vô hiệu hóa một đòn tấn công!"),true);
+        sendState(p);
+        return true;
+    }
+
+    /** Reversible, transient modifier; never overwrites vanilla max health. */
+    private static void syncAssassinStats(ServerPlayer p,boolean enabled){
+        AttributeInstance hp=p.getAttribute(Attributes.MAX_HEALTH);
+        if(hp!=null){
+            if(enabled&&!hp.hasModifier(ASSASSIN_HP_ID))
+                hp.addTransientModifier(ASSASSIN_HP_MODIFIER);
+            else if(!enabled&&hp.hasModifier(ASSASSIN_HP_ID))
+                hp.removeModifier(ASSASSIN_HP_ID);
+        }
+        if(enabled){
+            if(p.getHealth()>p.getMaxHealth())p.setHealth(p.getMaxHealth());
+            if(p.getFoodData().getFoodLevel()>15)p.getFoodData().setFoodLevel(15);
+        }
+    }
+
     private static void grantCostume(ServerPlayer p,CharacterKind kind){
         String key=COSTUME+kind.id;
         if(p.getTags().contains(key))return;
@@ -78,13 +121,16 @@ public final class CharacterEngine {
         for(String tag:new ArrayList<>(p.getTags()))
             if(tag.startsWith(SELECTED))p.removeTag(tag);
         p.addTag(SELECTED+choice.id);
+        if(old==CharacterKind.ASSASSIN)p.removeTag(SON_READY);
+        syncAssassinStats(p,choice==CharacterKind.ASSASSIN);
         // Switching never resets an existing skill cooldown.
         long now=p.level().getGameTime();
         CHANGE_UNTIL.put(p.getUUID(),now+CHANGE_LOCK);
         if(old!=null)CAST_UNTIL.put(p.getUUID(),
                 Math.max(CAST_UNTIL.getOrDefault(p.getUUID(),0L),now+80));
         grantCostume(p,choice);
-        message(p,"§aĐã chọn "+choice.title+". Phím R: "+choice.skillName+".");
+        message(p,"§aĐã chọn "+choice.title+". Phím "+
+                (choice==CharacterKind.ASSASSIN?"1":"R")+": "+choice.skillName+".");
         sendState(p);
         return true;
     }
@@ -105,7 +151,17 @@ public final class CharacterEngine {
         }
         ServerLevel level=p.level();
         List<Monster> targets;
+        if(kind==CharacterKind.ASSASSIN&&p.getTags().contains(SON_READY)){
+            p.displayClientMessage(Component.literal("§eSON đã sẵn sàng chặn đòn, không thể kích hoạt chồng."),true);
+            return;
+        }
         switch(kind){
+            case ASSASSIN -> {
+                p.addTag(SON_READY);
+                level.sendParticles(ParticleTypes.SMOKE,p.getX(),p.getY()+1,p.getZ(),
+                        55,.65,.8,.65,.05);
+                p.displayClientMessage(Component.literal("§8SON §7đang chờ chặn 1 đòn từ kẻ địch."),true);
+            }
             case WIND -> {
                 Vec3 direction=p.getLookAngle();
                 Vec3 horizontal=new Vec3(direction.x,0,direction.z);
@@ -152,9 +208,15 @@ public final class CharacterEngine {
     public static void tick(ServerPlayer p){
         if(!p.isAlive()||p.isSpectator())return;
         CharacterKind kind=selected(p);
+        // Restore temporary attributes after respawn and remove on class change.
+        syncAssassinStats(p,kind==CharacterKind.ASSASSIN);
         if(kind==null)return;
         if(p.tickCount%20==0){
             switch(kind){
+                case ASSASSIN -> {
+                    p.addEffect(new MobEffectInstance(MobEffects.SPEED,60,1,true,false));
+                    p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE,60,2,true,false));
+                }
                 case WIND -> {
                     if(p.isSprinting())
                         p.addEffect(new MobEffectInstance(MobEffects.SPEED,48,0,true,false));
@@ -167,6 +229,7 @@ public final class CharacterEngine {
         }
         if(p.tickCount%24==0){
             var particle=switch(kind){
+                case ASSASSIN -> ParticleTypes.SMOKE;
                 case WIND -> ParticleTypes.CLOUD;
                 case FLAME -> ParticleTypes.FLAME;
                 case STONE -> ParticleTypes.CRIT;
