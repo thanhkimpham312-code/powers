@@ -24,7 +24,7 @@ assert "ServerPlayNetworking.send" in engine
 assert "ServerTickEvents.END_SERVER_TICK" in mod
 assert "GLFW_KEY_C" in keys and "GLFW_KEY_R" in keys
 assert 'CharacterClient.sendAction("select:"+kind.id)' in screen
-assert "active=!isSelected&&changeLeft==0" not in screen  # buttons are manually controlled
+assert "select.active=!isSelected&&changeLeft==0" in screen  # buttons honor character-change cooldown
 metadata=json.loads(Path("src/main/resources/fabric.mod.json").read_text())
 assert metadata["id"]=="characterstyles"
 assert "weakpowers" not in str(metadata)
