@@ -3,7 +3,7 @@
   "id": "weakpowers",
   "version": "${version}",
   "name": "Siêu Năng Lực Siêu Yếu",
-  "description": "24 unique passive ability talents (max three) and seven right-click buff pacts with tactical drawbacks.",
+  "description": "24 narrow non-potion talents in 3 slots, seven buff pacts unlocked by tactical conditions. No genes or fragments.",
   "authors": [
     "Weak Powers Project"
   ],

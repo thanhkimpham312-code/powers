@@ -1,44 +1,55 @@
 #!/usr/bin/env python3
-"""Static gameplay invariants. Real runtime startup is tested separately."""
+"""Static mechanics validation (Minecraft server start smoke test runs later)."""
 from pathlib import Path
 import re
 
-main=Path("src/main/java/vn/weakpowers")
+base=Path("src/main/java/vn/weakpowers")
 client=Path("src/client/java/vn/weakpowers/client")
-power=(main/"PowerState.java").read_text()
-types=(main/"PowerKind.java").read_text()
-pacts=(main/"PactKind.java").read_text()
-items=(main/"ModItems.java").read_text()
-mining=(main/"mixin/LeafMinerMixin.java").read_text()
-combat=(main/"mixin/SpiderDamageMixin.java").read_text()
-engine=(main/"PassiveEngine.java").read_text()
+kind=(base/"PowerKind.java").read_text()
+state=(base/"PowerState.java").read_text()
+pacts=(base/"PactKind.java").read_text()
+items=(base/"ModItems.java").read_text()
 menu=(client/"PowerScreen.java").read_text()
 controls=(client/"WeakPowersClient.java").read_text()
+mining=(base/"mixin/LeafMinerMixin.java").read_text()
+damage=(base/"mixin/SpiderDamageMixin.java").read_text()
+mod=(base/"WeakPowersMod.java").read_text()
 
-assert "MAX_NORMALS=3" in power
-assert "ownedNormals(p).size()<MAX_NORMALS" in power
-assert "replace:" in power and "roll(p,true)" in power
-assert "spendFragments(p,3)" in power
-assert "SHARD_ROLL=\"weakpowers.roll_from_fragments\"" in power
-assert "WeakPowersClient.sendAction(\"replace:\"+replaced.id)" in menu
-assert "GACHA: 3 MẢNH" in menu and "ClientPowerCache.update(data[2])" in menu
+constants=re.findall(r'^    ([A-Z][A-Z0-9_]*)\("[^"]+","[^"]+","[^"]+"\)',kind,re.M)
+assert len(constants)==24,f"Expected 24 niche abilities, got {len(constants)}"
+assert "MobEffects" not in kind
+assert not (base/"PassiveEngine.java").exists()
+assert not (base/"PowerEngine.java").exists()
+assert "MobEffectInstance" not in mining
+assert "MobEffectInstance" not in damage
+assert "MobEffects" not in mining and "MobEffects" not in damage
+assert "ServerTickEvents" not in mod
+assert "MAX_NORMALS=3" in state
+assert "ownedNormals(p).size()<MAX_NORMALS" in state
+assert "if(!hasNormal(p,kind))available.add(kind)" in state
+assert "replace:" in state and "give(p,ModItems.CORE,1)" in state
+assert "FRAGMENT" not in state and "FRAGMENT" not in items
+assert "reroll" not in menu and "fragments" not in menu
+assert 'WeakPowersClient.sendAction("replace:"+replaced.id)' in menu
 assert "GLFW_KEY_G" not in controls
-assert "GENE_" not in types and "GENE_" not in items
-assert not (main/"PowerEngine.java").exists()
-assert not any((main/"ModItems.java").read_text().find(x)>=0 for x in
-               ("geneItem(", "installGene(", "supergene"))
-# Precisely 24 passive abilities
-constants=re.findall(r'^    ([A-Z][A-Z0-9_]*)\("[^"]+","[^"]+","[^"]+"\)',types,re.M)
-assert len(constants)==24,(len(constants),constants)
-# Seven different, directly applied buffs with individual drawbacks
-for buff in ("STRENGTH","SPEED","RESISTANCE","INVISIBILITY",
-             "HASTE","REGENERATION","JUMP_BOOST"):
-    assert "MobEffects."+buff in pacts
+assert "GENE_" not in kind
+assert "PactKind.byKey(type).activate(player)" in items
+assert "if(!ready(p))" in pacts
+assert "return false;" in pacts
+assert "MobEffects.STRENGTH" in pacts and "MobEffects.HASTE" in pacts
+assert "MobEffects.SLOWNESS" not in pacts
+assert "MobEffects.HUNGER" not in pacts
+assert "MobEffects.WEAKNESS" not in pacts
+assert "MobEffects.BLINDNESS" not in pacts
+assert "MobEffects.MINING_FATIGUE" not in pacts
 assert len(re.findall(r'^    [A-Z]+\("[a-z]+","Khế Ước',pacts,re.M))==7
-assert 'PactKind.byKey(type)' in items and 'pact.activate(player)' in items
-assert "getDestroySpeed" in mining and "hurtServer" in combat
-for skill in ("LEAF_MINER","SPIDER_HUNTER","ENDER_HUNTER","RAIDER_HUNTER"):
-    assert skill in types
-assert "MobEffects.DOLPHINS_GRACE" in engine
-assert 'weakpowers.mixins.json' in Path("src/main/resources/fabric.mod.json").read_text()
-print("Gameplay audit OK: 24 passive powers, max 3 slots, 7 direct buff contracts, no genes.")
+for marker in ("p.getHealth()<=", "p.isSprinting()", "getOffhandItem()",
+               "getDayTime()", "p.getBlockY()<=", "p.getBlockY()>="):
+    assert marker in pacts,marker
+for trait in ("LEAF_MINER","NIGHT_EYES","RAIN_RUNNER","SNOW_STEP","MUD_WALKER"):
+    assert trait in mining
+for trait in ("SPIDER_HUNTER","FEATHER_STEP","MAGMA_GUARD","WATER_GLIDER"):
+    assert trait in damage
+assert "getDestroySpeed" in mining and "hurtServer" in damage
+assert "weakpowers.mixins.json" in Path("src/main/resources/fabric.mod.json").read_text()
+print("Rules passed: 24 non-potion passives, max 3, no shards, 7 conditional-only buff pacts.")

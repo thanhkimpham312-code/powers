@@ -1,7 +1,6 @@
 package vn.weakpowers;
 
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -20,7 +19,7 @@ public final class WeakPowersMod implements ModInitializer {
             PowerState.migrateLegacyData(handler.player);
             PowerState.sendState(handler.player);
         });
-        ServerTickEvents.END_SERVER_TICK.register(server->
-                server.getPlayerList().getPlayers().forEach(PassiveEngine::tickPlayer));
+        // All gacha talents are handled directly by damage/mining hooks.
+        // NO periodic potion effects are applied by abilities.
     }
 }
