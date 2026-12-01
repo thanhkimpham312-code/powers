@@ -45,6 +45,35 @@ public abstract class LeafMinerMixin {
                 &&weakpowers$has(p,PowerKind.SNOW_STEP))scale*=1.50f;
         if((block.is(Blocks.MUD)||block.is(Blocks.CLAY))
                 &&weakpowers$has(p,PowerKind.MUD_WALKER))scale*=1.40f;
+        // Twelve additional niche harvesting talents (no potion effects).
+        String blockId=net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                .getKey(block.getBlock()).getPath();
+        if(block.is(Blocks.HAY_BLOCK)&&weakpowers$has(p,PowerKind.HAY_REAPER))scale*=1.50f;
+        if((block.is(Blocks.BASALT)||block.is(Blocks.SMOOTH_BASALT)
+                ||block.is(Blocks.POLISHED_BASALT))
+                &&weakpowers$has(p,PowerKind.BASALT_SHAPER))scale*=1.40f;
+        if(blockId.contains("blackstone")
+                &&weakpowers$has(p,PowerKind.BLACKSTONE_CRAFTER))scale*=1.35f;
+        if((block.is(Blocks.DEEPSLATE)||block.is(Blocks.COBBLED_DEEPSLATE))
+                &&weakpowers$has(p,PowerKind.DEEPSLATE_SHAPER))scale*=1.30f;
+        if(block.is(Blocks.END_STONE)&&weakpowers$has(p,PowerKind.ENDSTONE_MASON))
+            scale*=1.45f;
+        if(block.is(BlockTags.WOOL)&&weakpowers$has(p,PowerKind.WOOL_CUTTER))
+            scale*=1.45f;
+        if(blockId.endsWith("_ore")&&weakpowers$has(p,PowerKind.ORE_EXPERT))
+            scale*=1.15f;
+        if((blockId.startsWith("sculk")||blockId.startsWith("calibrated_sculk"))
+                &&weakpowers$has(p,PowerKind.SCULK_BREAKER))scale*=1.40f;
+        if((block.is(Blocks.NETHER_WART_BLOCK)||block.is(Blocks.WARPED_WART_BLOCK))
+                &&weakpowers$has(p,PowerKind.WART_HARVESTER))scale*=1.50f;
+        if(blockId.contains("copper")&&(blockId.endsWith("_ore")
+                ||blockId.endsWith("copper")||blockId.endsWith("copper_block"))
+                &&weakpowers$has(p,PowerKind.COPPER_SHAPER))scale*=1.35f;
+        if((block.is(Blocks.BRICKS)||block.is(Blocks.NETHER_BRICKS)
+                ||block.is(Blocks.MUD_BRICKS))
+                &&weakpowers$has(p,PowerKind.BRICK_BREAKER))scale*=1.40f;
+        if((block.is(Blocks.SOUL_SAND)||block.is(Blocks.SOUL_SOIL))
+                &&weakpowers$has(p,PowerKind.SOUL_DIGGER))scale*=1.50f;
         if(scale!=1.0f)result.setReturnValue(result.getReturnValue()*scale);
     }
 }

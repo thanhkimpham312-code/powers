@@ -1,27 +1,39 @@
 #!/usr/bin/env python3
-"""Static mechanics validation (Minecraft server start smoke test runs later)."""
+"""Protect the exactly-50 passive-power design; server smoke-test follows.
+
+This is not a full in-game integration test. It verifies that every gacha
+enum constant has executable mining/damage hook code rather than being a
+menu-only placeholder, and checks preserved gameplay limits.
+"""
 from pathlib import Path
 import re
 
 base=Path("src/main/java/vn/weakpowers")
 client=Path("src/client/java/vn/weakpowers/client")
-kind=(base/"PowerKind.java").read_text()
-state=(base/"PowerState.java").read_text()
-pacts=(base/"PactKind.java").read_text()
-items=(base/"ModItems.java").read_text()
-menu=(client/"PowerScreen.java").read_text()
-controls=(client/"WeakPowersClient.java").read_text()
-mining=(base/"mixin/LeafMinerMixin.java").read_text()
-damage=(base/"mixin/SpiderDamageMixin.java").read_text()
-mod=(base/"WeakPowersMod.java").read_text()
+kind=(base/"PowerKind.java").read_text(encoding="utf-8")
+state=(base/"PowerState.java").read_text(encoding="utf-8")
+pacts=(base/"PactKind.java").read_text(encoding="utf-8")
+items=(base/"ModItems.java").read_text(encoding="utf-8")
+menu=(client/"PowerScreen.java").read_text(encoding="utf-8")
+controls=(client/"WeakPowersClient.java").read_text(encoding="utf-8")
+mining=(base/"mixin/LeafMinerMixin.java").read_text(encoding="utf-8")
+damage=(base/"mixin/SpiderDamageMixin.java").read_text(encoding="utf-8")
+mod=(base/"WeakPowersMod.java").read_text(encoding="utf-8")
 
-constants=re.findall(r'^    ([A-Z][A-Z0-9_]*)\("[^"]+","[^"]+","[^"]+"\)',kind,re.M)
-assert len(constants)==24,f"Expected 24 niche abilities, got {len(constants)}"
+matches=re.findall(r'^    ([A-Z][A-Z0-9_]*)\("([^"]+)","([^"]+)","([^"]+)"\)',kind,re.M)
+assert len(matches)==50,f"Exactly 50 powers required, found {len(matches)}"
+names=[a for a,_,_,_ in matches]
+ids=[b for _,b,_,_ in matches]
+assert len(set(names))==50 and len(set(ids))==50,"Duplicate enum name or saved ID"
+assert "GACHA_POOL=values()" in kind,"New abilities must be in equal-weight gacha"
+for name in names:
+    assert len(re.findall(r"PowerKind\."+name+r"\b",mining+damage))>=1,\
+        f"Ability {name} has no in-game passive action"
+assert len(re.findall(r"PowerKind\.[A-Z][A-Z0-9_]*",mining+damage))>=50
 assert "MobEffects" not in kind
 assert not (base/"PassiveEngine.java").exists()
 assert not (base/"PowerEngine.java").exists()
-assert "MobEffectInstance" not in mining
-assert "MobEffectInstance" not in damage
+assert "MobEffectInstance" not in mining and "MobEffectInstance" not in damage
 assert "MobEffects" not in mining and "MobEffects" not in damage
 assert "ServerTickEvents" not in mod
 assert "MAX_NORMALS=3" in state
@@ -36,20 +48,18 @@ assert "GENE_" not in kind
 assert "PactKind.byKey(type).activate(player)" in items
 assert "if(!ready(p))" in pacts
 assert "return false;" in pacts
-assert "MobEffects.STRENGTH" in pacts and "MobEffects.HASTE" in pacts
-assert "MobEffects.SLOWNESS" not in pacts
-assert "MobEffects.HUNGER" not in pacts
-assert "MobEffects.WEAKNESS" not in pacts
-assert "MobEffects.BLINDNESS" not in pacts
-assert "MobEffects.MINING_FATIGUE" not in pacts
+for effect in ("STRENGTH","SPEED","RESISTANCE","INVISIBILITY",
+               "HASTE","REGENERATION","JUMP_BOOST"):
+    assert "MobEffects."+effect in pacts
+for negative in ("SLOWNESS","HUNGER","WEAKNESS","BLINDNESS","MINING_FATIGUE"):
+    assert "MobEffects."+negative not in pacts
 assert len(re.findall(r'^    [A-Z]+\("[a-z]+","Khế Ước',pacts,re.M))==7
 for marker in ("p.getHealth()<=", "p.isSprinting()", "getOffhandItem()",
                "getDayTime()", "p.getBlockY()<=", "p.getBlockY()>="):
     assert marker in pacts,marker
-for trait in ("LEAF_MINER","NIGHT_EYES","RAIN_RUNNER","SNOW_STEP","MUD_WALKER"):
-    assert trait in mining
-for trait in ("SPIDER_HUNTER","FEATHER_STEP","MAGMA_GUARD","WATER_GLIDER"):
-    assert trait in damage
 assert "getDestroySpeed" in mining and "hurtServer" in damage
 assert "weakpowers.mixins.json" in Path("src/main/resources/fabric.mod.json").read_text()
-print("Rules passed: 24 non-potion passives, max 3, no shards, 7 conditional-only buff pacts.")
+for damage_type in ("DamageTypeTags.IS_EXPLOSION","DamageTypeTags.IS_PROJECTILE",
+                    "DamageTypes.DROWN","DamageTypes.FREEZE"):
+    assert damage_type in damage
+print("Gameplay rules passed: 50 functional niche powers (unique IDs), 3 slots, 7 conditional buff pacts, no fragments/genes.")

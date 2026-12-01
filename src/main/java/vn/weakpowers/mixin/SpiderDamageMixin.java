@@ -25,6 +25,16 @@ public abstract class SpiderDamageMixin {
             if(source.is(DamageTypeTags.IS_FIRE)
                     &&PowerState.hasNormal(victim,PowerKind.MAGMA_GUARD))amount*=.70f;
         }
+        if((Object)this instanceof ServerPlayer defender){
+            if(source.is(DamageTypeTags.IS_EXPLOSION)
+                    &&PowerState.hasNormal(defender,PowerKind.BLAST_GUARD))amount*=.80f;
+            if(source.is(DamageTypeTags.IS_PROJECTILE)
+                    &&PowerState.hasNormal(defender,PowerKind.PROJECTILE_GUARD))amount*=.80f;
+            if(source.is(DamageTypes.DROWN)
+                    &&PowerState.hasNormal(defender,PowerKind.DROWN_GUARD))amount*=.60f;
+            if(source.is(DamageTypes.FREEZE)
+                    &&PowerState.hasNormal(defender,PowerKind.FROST_GUARD))amount*=.60f;
+        }
         if(!(source.getEntity() instanceof ServerPlayer attacker)
                 ||source.getDirectEntity()!=attacker)return amount;
         EntityType<?> type=((LivingEntity)(Object)this).getType();
@@ -46,6 +56,28 @@ public abstract class SpiderDamageMixin {
                 &&PowerState.hasNormal(attacker,PowerKind.RAIDER_HUNTER))amount+=1.0f;
         if(attacker.isUnderWater()&&((Object)this instanceof Monster)
                 &&PowerState.hasNormal(attacker,PowerKind.WATER_GLIDER))amount+=1.0f;
+        // Ten additional narrowly targeted combat talents.
+        if(type==EntityType.WITCH
+                &&PowerState.hasNormal(attacker,PowerKind.WITCH_HUNTER))amount+=1.5f;
+        if(type==EntityType.PHANTOM
+                &&PowerState.hasNormal(attacker,PowerKind.PHANTOM_HUNTER))amount+=2.0f;
+        if((type==EntityType.SLIME||type==EntityType.MAGMA_CUBE)
+                &&PowerState.hasNormal(attacker,PowerKind.SLIME_HUNTER))amount+=1.5f;
+        if((type==EntityType.GUARDIAN||type==EntityType.ELDER_GUARDIAN)
+                &&PowerState.hasNormal(attacker,PowerKind.GUARDIAN_HUNTER))amount+=1.5f;
+        if(type==EntityType.GHAST
+                &&PowerState.hasNormal(attacker,PowerKind.GHAST_HUNTER))amount+=2.0f;
+        if((type==EntityType.PIGLIN||type==EntityType.PIGLIN_BRUTE
+                ||type==EntityType.ZOMBIFIED_PIGLIN)
+                &&PowerState.hasNormal(attacker,PowerKind.PIGLIN_HUNTER))amount+=1.0f;
+        if((type==EntityType.HOGLIN||type==EntityType.ZOGLIN)
+                &&PowerState.hasNormal(attacker,PowerKind.HOGLIN_HUNTER))amount+=1.5f;
+        if(type==EntityType.SHULKER
+                &&PowerState.hasNormal(attacker,PowerKind.SHULKER_HUNTER))amount+=2.0f;
+        if(type==EntityType.VEX
+                &&PowerState.hasNormal(attacker,PowerKind.VEX_HUNTER))amount+=2.0f;
+        if(type==EntityType.BREEZE
+                &&PowerState.hasNormal(attacker,PowerKind.BREEZE_HUNTER))amount+=1.5f;
         return amount;
     }
 }
