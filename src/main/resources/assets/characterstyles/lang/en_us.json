@@ -2,5 +2,8 @@
   "key.category.characterstyles.controls": "Character Styles",
   "key.characterstyles.menu": "Open Character Menu (C)",
   "key.characterstyles.cast": "Use Character Skill (R)",
-  "key.characterstyles.son": "toandaden SON (1)"
+  "item.characterstyles.hidden_gem_toandaden": "Hidden Gem - toandaden",
+  "tooltip.characterstyles.hidden_gem_toandaden.1": "Right-click to permanently unlock toandaden the Assassin.",
+  "tooltip.characterstyles.hidden_gem_toandaden.2": "Consumed once; select the character again using C.",
+  "tooltip.characterstyles.hidden_gem_toandaden.3": "SON automatically blocks one enemy attack, then cools down for 60s."
 }

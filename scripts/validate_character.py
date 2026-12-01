@@ -25,7 +25,13 @@ assert "ASSASSIN_HP_MODIFIER" in engine
 assert "MobEffects.SPEED,60,1" in engine
 assert "MobEffects.HERO_OF_THE_VILLAGE,60,2" in engine
 assert "getFoodLevel()>15" in engine
-assert "SON_READY" in engine and "consumeSonBlock" in engine
+assert "SON_READY" not in engine and "consumeSonBlock" in engine
+assert "secondsLeft(p)>0" in engine
+assert "CAST_UNTIL.put(p.getUUID(),p.level().getGameTime()+20L*60)" in engine
+assert "ASSASSIN_UNLOCKED" in engine
+assert "activateGem(ServerPlayer p)" in engine
+assert "CharacterKind.ASSASSIN&&!assassinUnlocked(p)" in engine
+assert '"|"+(assassinUnlocked(p)?"1":"0")' in engine
 assert "ServerLivingEntityEvents.ALLOW_DAMAGE" in mod
 mixin=Path("src/main/java/vn/characterstyles/mixin/EnchantmentMenuMixin.java").read_text()
 assert "0.80f" in mixin
@@ -39,7 +45,22 @@ assert "GLFW_KEY_C" in keys and "GLFW_KEY_R" in keys
 assert 'CharacterClient.sendAction("select:"+kind.id)' in screen
 assert "select.active=!isSelected&&changeLeft==0" in screen
 assert "cardX(i)" in screen and "cardY(i)" in screen
-assert "isAssassinSelected()" in keys and "GLFW_KEY_1" in keys  # buttons honor character-change cooldown
+assert "GLFW_KEY_1" not in keys
+assert '"key.characterstyles.son"' not in keys
+assert "isAssassinSelected()" in keys
+assert "&& (kind!=CharacterKind.ASSASSIN||assassinUnlocked)" in screen or "&& (kind!=CharacterKind.ASSASSIN||assassinUnlocked)" in screen.replace("\\n","")
+assert 'fields.length!=4' in screen
+item=Path("src/main/java/vn/characterstyles/HiddenGemItems.java").read_text()
+assert 'hidden_gem_toandaden' in item
+assert 'CharacterEngine.activateGem(player)' in item
+assert 'if(unlocked&&!player.getAbilities().instabuild)' in item
+assert 'HiddenGemItems.initialize()' in mod
+recipe=json.loads(Path("src/main/resources/data/characterstyles/recipe/hidden_gem_toandaden.json").read_text())
+assert recipe["result"]["id"]=="characterstyles:hidden_gem_toandaden"
+definition=json.loads(Path("src/main/resources/assets/characterstyles/items/hidden_gem_toandaden.json").read_text())
+assert definition["model"]["model"]=="characterstyles:item/hidden_gem_toandaden"
+model=json.loads(Path("src/main/resources/assets/characterstyles/models/item/hidden_gem_toandaden.json").read_text())
+assert model["textures"]["layer0"]=="minecraft:item/echo_shard"
 metadata=json.loads(Path("src/main/resources/fabric.mod.json").read_text())
 assert metadata["id"]=="characterstyles"
 assert "weakpowers" not in str(metadata)
@@ -47,4 +68,4 @@ for name in ("vi_vn","en_us"):
     lang=json.loads((Path("src/main/resources/assets/characterstyles/lang")/f"{name}.json").read_text())
     assert "key.characterstyles.menu" in lang
     assert "key.characterstyles.cast" in lang
-print("Character mod assertions passed: 4 characters including toandaden, SON 1 key, hp/hunger, enchant, cooldown.")
+print("Character assertions passed: 4 classes, gem unlock, automatic SON, no SON key, enchant and stats.")

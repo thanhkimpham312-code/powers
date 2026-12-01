@@ -3,7 +3,7 @@
   "id": "characterstyles",
   "version": "${version}",
   "name": "Character Styles — Nhân Vật Và Kỹ Năng",
-  "description": "Four playable characters: toandaden Assassin (SON, 5 hearts, 15 hunger, enchant bonus), Wind, Flame and Stone.",
+  "description": "Four characters including toandaden Assassin, unlocked with Hidden Gem and automatic SON defense.",
   "authors": [
     "Character Styles Project"
   ],

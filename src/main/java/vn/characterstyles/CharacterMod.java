@@ -17,8 +17,11 @@ public final class CharacterMod implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(CharacterStatePayload.TYPE,CharacterStatePayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(CharacterActionPayload.TYPE,
                 (packet,ctx)->CharacterEngine.onAction(ctx.player(),packet.action()));
-        ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->
-                CharacterEngine.sendState(handler.player));
+        HiddenGemItems.initialize();
+        ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->{
+            CharacterEngine.migrateLegacyAssassin(handler.player);
+            CharacterEngine.sendState(handler.player);
+        });
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->
                 CharacterEngine.clearRuntime(handler.player));
         ServerTickEvents.END_SERVER_TICK.register(server->

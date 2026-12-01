@@ -1,39 +1,44 @@
-# Character Styles — v0.2.0
+# Character Styles v0.3.0 — Hidden Gem: toandaden
 
-Mod **Minecraft Java 1.21.11 • Fabric**, tách biệt và cài song song được với **Siêu Năng Lực Siêu Yếu**. Mã nguồn trên nhánh `character-mod` của repository `powers`, không thay đổi nhánh `main`.
+Minecraft Java **1.21.11 / Fabric Loader + Fabric API**. Đây là **mod Character riêng**, nằm trên nhánh `character-mod` của repository `powers`. Không thay đổi mod `weakpowers` trên nhánh `main`.
 
-## Nhân vật đầu tiên: toandaden — Sát Thủ
+## Vật phẩm mới: Hidden Gem - toandaden
 
-| Thuộc tính | Giá trị |
-|---|---|
-| Tên nhân vật | **toandaden (Sát Thủ)** |
-| Máu tối đa | **5 tim (10 HP)**, thay vì 10 tim bình thường |
-| Thanh đói tối đa | **15 điểm đói**, thay vì 20 (giao diện đói Minecraft vẫn có thể hiển thị 20 nấc nhưng bị giới hạn 15) |
-| Nội tại | **Speed II** và **Hero of the Village III** thường trực khi chọn nhân vật |
-| Chuyên môn enchant | Khi dùng **bàn phù phép**, mỗi lượt enchant thành công có **80% xác suất tăng thêm 1 cấp** cho các phù phép nhận được, **không vượt cấp tối đa vanilla**; không tác động lên sửa đồ ở đe/anvil hoặc lệnh `/enchant` |
-| Kỹ năng đặc biệt | **SON** — nhấn **phím 1** để kích hoạt lớp bảo vệ **chặn đúng một đòn tấn công tiếp theo** từ quái thù địch hoặc người chơi khác (bao gồm đạn được xác định chủ sở hữu) |
-| Hồi chiêu SON | **60 giây**, tính từ khi kích hoạt. Không thể chồng SON khi đang có lớp chặn |
-| Phạm vi SON | Lớp bảo vệ duy trì tới khi có một đòn hợp lệ, đổi nhân vật hoặc chết; **không chặn** sát thương rơi, lửa, ngạt hay môi trường |
-| Ngoại hình | Áo da **đen** được tặng lần đầu chọn, không tự đè lên giáp; aura **khói đen** |
+- **ID:** `characterstyles:hidden_gem_toandaden`
+- **Hình biểu tượng:** dùng hình **Echo Shard** màu đen xanh của Minecraft để nhận diện Hidden Gem.
+- **Cách dùng:** cầm viên Gem, **chuột phải** → mở khóa vĩnh viễn toandaden (Sát Thủ) và chuyển sang nhân vật này.
+- **Tiêu hao:** chỉ mất **1 viên Gem trong lần mở khóa đầu tiên**, không mất HP/XP. Sau đó có thể chọn lại toandaden trong menu **C** mà không cần Gem mới.
+- Nếu đang ở thời gian khóa đổi nhân vật 30 giây, chuột phải sẽ báo còn bao nhiêu giây; **không tiêu hao Gem khi thất bại**.
+- Khi chưa mở khóa, menu C có thẻ Sát Thủ nhưng nút sẽ ghi **CẦN GEM**, không thể chọn lách qua vật phẩm.
+- Người đã chọn toandaden trong bản v0.2.0 **được tự động công nhận đã mở khóa** khi đăng nhập vào world v0.3.0, không cần tìm Gem lại.
 
-**Cách dùng:** Nhấn **C** mở menu, chọn `toandaden`, sau đó nhấn **1** để kích hoạt **SON**. Khi đòn tấn công của kẻ địch bị chặn, hiển thị thông báo. Trên bàn enchant, hiệu ứng tăng cấp là xác suất, không đảm bảo mọi lượt; các phép đã ở cấp tối đa không được tăng thêm.
+**Công thức chế tạo** (bàn crafting 3×3):
 
-**Lưu ý phím 1:** Minecraft mặc định cũng dùng phím **1** để chọn ô hotbar đầu tiên. Nếu bị trùng hoặc khiến bạn chọn nhầm ô, vào **Options → Controls → Key Binds** để đổi phím chọn Hotbar Slot 1 hoặc gán SON sang phím khác. Mod vẫn mặc định SON là 1.
+```text
+Obsidian     Echo Shard     Obsidian
+Echo Shard   Amethyst Shard Echo Shard
+Obsidian     Echo Shard     Obsidian
+```
 
-## Ba nhân vật khác (giữ nguyên)
+Trong Creative hoặc để thử nhanh: `/give @s characterstyles:hidden_gem_toandaden`.
 
-| Nhân vật | Nội tại | Kỹ năng phím **R** | Hồi chiêu |
-|---|---|---|---|
-| Kiếm Khách Gió | Speed I khi chạy nước rút | Lướt Phong: đẩy quái, lướt nhẹ và tăng tốc | 14 giây |
-| Pháp Sư Lửa | Kháng lửa | Viêm Hoàn: đốt quái gần, yêu cầu có mục tiêu | 22 giây |
-| Hộ Vệ Đá | Resistance I | Địa Chấn: tăng giáp tạm và làm chậm quái | 26 giây |
+## SON giờ là nội tại tự động — xóa keybind
 
-Mỗi nhân vật có áo da nhuộm màu và hiệu ứng hạt riêng. Chỉ được sở hữu **một nhân vật tại một thời điểm**, đổi nhân vật phải chờ 30 giây. Các kỹ năng và đổi nhân vật được kiểm tra phía server; đổi nhân vật không tự làm mới thời gian hồi kỹ năng.
+**Đã xóa hoàn toàn keybind phím 1 dành cho SON.** Không còn nút kích hoạt SON, không cần nhấn phím **R** cho toandaden.
+
+Khi chọn Sát Thủ, nếu **SON đã hết hồi chiêu**, đòn tấn công hợp lệ đầu tiên từ **quái thù địch hoặc người chơi khác** sẽ bị **chặn hoàn toàn, không trừ HP**. Sau khi chặn, SON bắt đầu **hồi 60 giây**; trong thời gian đó các đòn tiếp theo vẫn gây sát thương như bình thường. Hết 60 giây, SON tự sẵn sàng chặn đòn kế tiếp. SON không chặn rơi, lửa, dung nham, ngạt hoặc những loại sát thương môi trường.
+
+**Giữ nguyên đặc điểm Sát Thủ:** 5 tim tối đa, 15 điểm đói tối đa, Speed II, Hero of the Village III, và khi dùng bàn enchant có 80% cơ hội tăng một cấp phù phép (không vượt cấp tối đa bình thường). Áo da màu đen và hiệu ứng khói riêng không thay đổi.
+
+## Ba nhân vật khác
+
+Kiếm Khách Gió (Lướt Phong, R, 14 giây), Pháp Sư Lửa (Viêm Hoàn, R, 22 giây), Hộ Vệ Đá (Địa Chấn, R, 26 giây) không thay đổi. Dùng **C** để mở menu chọn nhân vật và **R** cho kỹ năng chủ động của ba nhân vật này. Khi đã mở khóa toandaden, cũng có thể chuyển lại từ menu C sau thời gian chờ 30 giây.
 
 ## Cài đặt
 
-1. Cài Minecraft Java **1.21.11**, Fabric Loader và Fabric API tương thích.
-2. Mở [GitHub Actions của Character Styles](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml?query=branch%3Acharacter-mod) và tải artifact **Character-Styles-0.2.0-Fabric-1.21.11** từ lượt build thành công.
-3. Giải nén, chép file `character-styles-0.2.0.jar` vào `mods`. Xóa file `character-styles-0.1.0.jar` cũ để tránh xung đột. Không cần xóa `super-weak-powers` vì hai mod có ID khác nhau.
+1. Cài Minecraft Java 1.21.11, Fabric Loader và Fabric API.
+2. Vào [GitHub Actions của nhánh character-mod](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml?query=branch%3Acharacter-mod), chọn lượt build **v0.3.0** thành công.
+3. Tải artifact `Character-Styles-0.3.0-Fabric-1.21.11`, giải nén để lấy `character-styles-0.3.0.jar`.
+4. Xóa `character-styles-0.2.0.jar` khỏi `mods`, đưa JAR mới vào. Có thể cài song song với `super-weak-powers`.
 
-GitHub Actions kiểm tra mã nguồn/JAR, thử khởi động máy chủ Fabric và chứng thực SHA-256. **Khởi động thành công chưa thay thế việc thử thao tác enchant, SON và giao diện trực tiếp trong game.** Sao lưu world trước khi cập nhật.
+Bản build CI kiểm tra mã, công thức, item model, compile Java, khởi động thử Fabric, kiểm tra checksum JAR và chứng thực GitHub. **Khởi động server không thay thế việc kiểm thử tính năng tận tay trong Minecraft.** Nên sao lưu world trước khi cập nhật.

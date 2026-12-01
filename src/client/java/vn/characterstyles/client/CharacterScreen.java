@@ -10,17 +10,19 @@ import vn.characterstyles.CharacterKind;
 public final class CharacterScreen extends Screen {
     private static String selectedId="";
     private static long castLeft=0,changeLeft=0;
+    private static boolean assassinUnlocked=false;
     public CharacterScreen(){super(Component.literal("CHỌN NHÂN VẬT"));}
-    public static void reset(){selectedId="";castLeft=0;changeLeft=0;}
+    public static void reset(){selectedId="";castLeft=0;changeLeft=0;assassinUnlocked=false;}
     public static boolean isAssassinSelected(){
         return selectedId.equals(CharacterKind.ASSASSIN.id);
     }
     public static void update(String wire){
         String[] fields=wire.split("\\|",-1);
-        if(fields.length!=3)return;
+        if(fields.length!=4)return;
         try{
             long skill=Long.parseLong(fields[1]),change=Long.parseLong(fields[2]);
             selectedId=fields[0];castLeft=skill;changeLeft=change;
+            assassinUnlocked="1".equals(fields[3]);
         }catch(NumberFormatException ignored){}
     }
     public void refreshFromServer(){rebuildWidgets();}
@@ -35,10 +37,12 @@ public final class CharacterScreen extends Screen {
             CharacterKind kind=CharacterKind.values()[i];
             int x=cardX(i),y=cardY(i);
             boolean isSelected=selectedId.equals(kind.id);
-            Button select=Button.builder(Component.literal(isSelected?"ĐANG CHỌN":"CHỌN"),
+            Button select=Button.builder(Component.literal(isSelected?"ĐANG CHỌN":
+                    kind==CharacterKind.ASSASSIN&&!assassinUnlocked?"CẦN GEM":"CHỌN"),
                     b->CharacterClient.sendAction("select:"+kind.id))
                     .bounds(x+cardWidth()-83,y+cardHeight()-23,76,19).build();
-            select.active=!isSelected&&changeLeft==0;
+            select.active=!isSelected&&changeLeft==0
+                    &&(kind!=CharacterKind.ASSASSIN||assassinUnlocked);
             addRenderableWidget(select);
         }
         int bottom=Math.min(height-24,startY()+2*(cardHeight()+6)+2);
@@ -62,15 +66,17 @@ public final class CharacterScreen extends Screen {
             int infoY=y+19;
             infoY+=wrap(g,kind.passiveDescription,x+8,infoY,w-16,0xFFB8E4CB);
             infoY+=3;
-            wrap(g,kind.skillName+" | "+(kind==CharacterKind.ASSASSIN?"1":"R")+
-                    " | "+kind.skillCooldownSeconds+"s",x+8,infoY,w-16,0xFFFFD995);
+            wrap(g,kind==CharacterKind.ASSASSIN
+                    ? "SON tự động | hồi "+kind.skillCooldownSeconds+"s"
+                    : kind.skillName+" | R | "+kind.skillCooldownSeconds+"s",
+                    x+8,infoY,w-16,0xFFFFD995);
             g.disableScissor();
         }
         super.render(g,mx,my,delta);
         int footerY=Math.min(height-5,startY()+2*(cardHeight()+6)+24);
         if(footerY<height){
             g.drawCenteredString(font,Component.literal(
-                    "C: chọn • "+(isAssassinSelected()?"1: SON":"R: kỹ năng")+
+                    "C: chọn • "+(isAssassinSelected()?"SON tự động":"R: kỹ năng")+
                     " • Kỹ năng: "+castLeft+"s • Đổi: "+changeLeft+"s"),
                     width/2,footerY,0xFFD2CEDF);
         }

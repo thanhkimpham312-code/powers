@@ -30,7 +30,7 @@ import vn.characterstyles.network.CharacterStatePayload;
 public final class CharacterEngine {
     private static final String SELECTED="characterstyles.selected.";
     private static final String COSTUME="characterstyles.costume.";
-    private static final String SON_READY="characterstyles.son.armed";
+    private static final String ASSASSIN_UNLOCKED="characterstyles.unlocked.toandaden";
     private static final Identifier ASSASSIN_HP_ID=
             Identifier.fromNamespaceAndPath("characterstyles","toandaden_five_hearts");
     private static final AttributeModifier ASSASSIN_HP_MODIFIER=
@@ -40,6 +40,14 @@ public final class CharacterEngine {
     private static final int CHANGE_LOCK=30*20;
     private CharacterEngine(){}
 
+    public static boolean assassinUnlocked(ServerPlayer player){
+        return player.getTags().contains(ASSASSIN_UNLOCKED);
+    }
+    /** Preserve existing players who already chose the assassin in 0.2.0. */
+    public static void migrateLegacyAssassin(ServerPlayer player){
+        if(selected(player)==CharacterKind.ASSASSIN)
+            player.addTag(ASSASSIN_UNLOCKED);
+    }
     public static CharacterKind selected(ServerPlayer player){
         for(String tag:player.getTags()){
             if(tag.startsWith(SELECTED)){
@@ -61,24 +69,47 @@ public final class CharacterEngine {
     public static void sendState(ServerPlayer p){
         CharacterKind kind=selected(p);
         ServerPlayNetworking.send(p,new CharacterStatePayload(
-                (kind==null?"":kind.id)+"|"+secondsLeft(p)+"|"+changeSecondsLeft(p)));
+                (kind==null?"":kind.id)+"|"+secondsLeft(p)+"|"+
+                changeSecondsLeft(p)+"|"+(assassinUnlocked(p)?"1":"0")));
     }
     /**
-     * SON cancels exactly one incoming attack from a monster or another
-     * player, including attributed projectiles. Environmental damage remains.
+     * Passive SON triggers automatically on the next qualifying hostile hit.
+     * The cooldown begins when a hit is actually blocked, not when selecting
+     * the character. No keybind, pending shield, or button is involved.
      */
     public static boolean consumeSonBlock(ServerPlayer p,DamageSource source){
-        if(selected(p)!=CharacterKind.ASSASSIN
-                ||!p.getTags().contains(SON_READY))return false;
+        if(selected(p)!=CharacterKind.ASSASSIN || secondsLeft(p)>0)return false;
         if(!(source.getEntity() instanceof Monster)
                 &&!(source.getEntity() instanceof ServerPlayer))return false;
         if(source.getEntity()==p)return false;
-        p.removeTag(SON_READY);
+        CAST_UNTIL.put(p.getUUID(),p.level().getGameTime()+20L*60);
         p.level().sendParticles(ParticleTypes.SMOKE,p.getX(),p.getY()+1,p.getZ(),
                 35,.5,.8,.5,.035);
-        p.displayClientMessage(Component.literal("§8SON §ađã vô hiệu hóa một đòn tấn công!"),true);
+        p.displayClientMessage(Component.literal("§8SON §ađã chặn một đòn! Hồi 60 giây."),true);
         sendState(p);
         return true;
+    }
+
+    /** The gem is consumed exactly once to unlock and equip toandaden. */
+    public static boolean activateGem(ServerPlayer p){
+        if(!p.isAlive()||p.isSpectator())return false;
+        if(assassinUnlocked(p)){
+            p.displayClientMessage(Component.literal(
+                    "§eĐã mở khóa toandaden. Có thể chọn lại trong menu C."),true);
+            return false;
+        }
+        if(selected(p)!=null && changeSecondsLeft(p)>0){
+            message(p,"§eChưa thể kích hoạt Gem: còn "+changeSecondsLeft(p)+
+                    " giây trước khi được đổi nhân vật.");
+            return false;
+        }
+        p.addTag(ASSASSIN_UNLOCKED);
+        if(choose(p,CharacterKind.ASSASSIN)){
+            message(p,"§8Hidden Gem – toandaden §ađã mở khóa Sát Thủ vĩnh viễn!");
+            return true;
+        }
+        p.removeTag(ASSASSIN_UNLOCKED);
+        return false;
     }
 
     /** Reversible, transient modifier; never overwrites vanilla max health. */
@@ -110,6 +141,10 @@ public final class CharacterEngine {
     public static boolean choose(ServerPlayer p,CharacterKind choice){
         if(choice==null||!p.isAlive()||p.isSpectator())return false;
         CharacterKind old=selected(p);
+        if(choice==CharacterKind.ASSASSIN&&!assassinUnlocked(p)){
+            message(p,"§cCần Hidden Gem – toandaden để mở khóa nhân vật này.");
+            return false;
+        }
         if(old==choice){
             message(p,"§eBạn đang chơi nhân vật này.");
             return false;
@@ -121,7 +156,6 @@ public final class CharacterEngine {
         for(String tag:new ArrayList<>(p.getTags()))
             if(tag.startsWith(SELECTED))p.removeTag(tag);
         p.addTag(SELECTED+choice.id);
-        if(old==CharacterKind.ASSASSIN)p.removeTag(SON_READY);
         syncAssassinStats(p,choice==CharacterKind.ASSASSIN);
         // Switching never resets an existing skill cooldown.
         long now=p.level().getGameTime();
@@ -129,8 +163,10 @@ public final class CharacterEngine {
         if(old!=null)CAST_UNTIL.put(p.getUUID(),
                 Math.max(CAST_UNTIL.getOrDefault(p.getUUID(),0L),now+80));
         grantCostume(p,choice);
-        message(p,"§aĐã chọn "+choice.title+". Phím "+
-                (choice==CharacterKind.ASSASSIN?"1":"R")+": "+choice.skillName+".");
+        message(p,"§aĐã chọn "+choice.title+"."+
+                (choice==CharacterKind.ASSASSIN
+                    ?" SON tự động chặn 1 đòn khi hết hồi chiêu."
+                    :" Phím R: "+choice.skillName+"."));
         sendState(p);
         return true;
     }
@@ -151,17 +187,12 @@ public final class CharacterEngine {
         }
         ServerLevel level=p.level();
         List<Monster> targets;
-        if(kind==CharacterKind.ASSASSIN&&p.getTags().contains(SON_READY)){
-            p.displayClientMessage(Component.literal("§eSON đã sẵn sàng chặn đòn, không thể kích hoạt chồng."),true);
+        if(kind==CharacterKind.ASSASSIN){
+            p.displayClientMessage(Component.literal("§eSON là nội tại tự động, không cần nhấn phím."),true);
             return;
         }
         switch(kind){
-            case ASSASSIN -> {
-                p.addTag(SON_READY);
-                level.sendParticles(ParticleTypes.SMOKE,p.getX(),p.getY()+1,p.getZ(),
-                        55,.65,.8,.65,.05);
-                p.displayClientMessage(Component.literal("§8SON §7đang chờ chặn 1 đòn từ kẻ địch."),true);
-            }
+            case ASSASSIN -> { return; }
             case WIND -> {
                 Vec3 direction=p.getLookAngle();
                 Vec3 horizontal=new Vec3(direction.x,0,direction.z);

@@ -4,7 +4,7 @@ package vn.characterstyles;
 public enum CharacterKind {
     ASSASSIN("toandaden","toandaden (Sát Thủ)","SON",
             "5 tim; tối đa 15 đói; Speed II + Hero of the Village III; enchant +1 cấp với xác suất 80%.",
-            "Phím 1: SON chắn 1 đòn tấn công tiếp theo từ quái hoặc người chơi.",
+            "SON tự động chặn một đòn đánh của kẻ địch, sau đó hồi 60 giây.",
             0x161616,60),
     WIND("wind","Kiếm Khách Gió","Lướt Phong",
             "Chạy nước rút nhận Tốc Độ I.","R: xung lực gió đẩy quái, tăng tốc trong chốc lát.",
