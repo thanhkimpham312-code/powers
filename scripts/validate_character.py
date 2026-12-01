@@ -48,7 +48,7 @@ assert "cardX(i)" in screen and "cardY(i)" in screen
 assert "GLFW_KEY_1" not in keys
 assert '"key.characterstyles.son"' not in keys
 assert "isAssassinSelected()" in keys
-assert "&& (kind!=CharacterKind.ASSASSIN||assassinUnlocked)" in screen or "&& (kind!=CharacterKind.ASSASSIN||assassinUnlocked)" in screen.replace("\\n","")
+assert "&&(kind!=CharacterKind.ASSASSIN||assassinUnlocked)" in screen
 assert 'fields.length!=4' in screen
 item=Path("src/main/java/vn/characterstyles/HiddenGemItems.java").read_text()
 assert 'hidden_gem_toandaden' in item
