@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "id": "weakpowers",
+  "id": "characterstyles",
   "version": "${version}",
-  "name": "Siêu Năng Lực Siêu Yếu",
-  "description": "50 narrow non-potion passive talents (max 5 owned) and 7 tactical condition-activated buff contracts.",
+  "name": "Character Styles — Nhân Vật Và Kỹ Năng",
+  "description": "Choose Wind Duelist, Flame Mage, or Stone Guardian; three unique passives, skills, and costumes.",
   "authors": [
-    "Weak Powers Project"
+    "Character Styles Project"
   ],
   "environment": "*",
   "license": "MIT",
   "entrypoints": {
     "main": [
-      "vn.weakpowers.WeakPowersMod"
+      "vn.characterstyles.CharacterMod"
     ],
     "client": [
-      "vn.weakpowers.client.WeakPowersClient"
+      "vn.characterstyles.client.CharacterClient"
     ]
   },
   "depends": {
@@ -22,8 +22,5 @@
     "minecraft": "1.21.11",
     "java": ">=21",
     "fabric-api": "*"
-  },
-  "mixins": [
-    "weakpowers.mixins.json"
-  ]
+  }
 }

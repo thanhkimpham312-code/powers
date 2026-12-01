@@ -1,24 +1,27 @@
-name: Build and verify Super Weak Powers 1.21.11
+name: Build Character Styles for Minecraft 1.21.11
 
 on:
   push:
-    branches: [main]
+    branches: [character-mod]
   workflow_dispatch:
 
 jobs:
   build:
-    name: Audit source and build Minecraft mod
+    name: Compile and launch test server
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
-      - name: Checkout exact repository commit
+      - name: Checkout branch commit
         uses: actions/checkout@v4
 
-      - name: Source safety check
+      - name: Audit source
         run: python3 scripts/security_check.py source
 
-      - name: Install Java 25 for Fabric Loom build
+      - name: Validate character rules and assets
+        run: python3 scripts/validate_character.py
+
+      - name: Install Java 25 for Fabric Loom
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -29,49 +32,43 @@ jobs:
         with:
           gradle-version: '9.7.1'
 
-      - name: Validate resource JSON
+      - name: Validate JSON resources
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import json
           for path in Path("src").rglob("*.json"):
               json.loads(path.read_text(encoding="utf-8"))
-          print("Minecraft JSON validated")
+          print("All JSON files valid.")
           PY
-
-      - name: Validate recipes and item textures
-        run: python3 scripts/validate_assets.py
-
-      - name: Validate 50 powers, five player slots and seven conditional buff pacts
-        run: python3 scripts/validate_power_rules.py
 
       - name: Compile and package
         run: gradle clean build --no-daemon
 
-      - name: Headless Minecraft server startup smoke test
+      - name: Test real Minecraft Fabric server startup
         run: bash scripts/smoke_test_server.sh
 
-      - name: Verify actual compiled JAR contents
-        run: python3 scripts/security_check.py jar build/libs/super-weak-powers-0.10.1.jar
+      - name: Check JAR content
+        run: python3 scripts/security_check.py jar build/libs/character-styles-0.1.0.jar
 
-      - name: Produce independent SHA-256 checksum
+      - name: Prepare SHA-256 checksum
         run: |
           mkdir -p dist
-          cp build/libs/super-weak-powers-0.10.1.jar dist/
+          cp build/libs/character-styles-0.1.0.jar dist/
           cd dist
-          sha256sum super-weak-powers-0.10.1.jar > SHA256SUMS.txt
+          sha256sum character-styles-0.1.0.jar > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
 
-      - name: Upload verified JAR with SHA-256
+      - name: Publish verified JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Super-Weak-Powers-0.10.1-Verified-Fabric-1.21.11
+          name: Character-Styles-0.1.0-Fabric-1.21.11
           path: dist/*
-          if-no-files-found: error
           retention-days: 30
+          if-no-files-found: error
 
   attest:
-    name: Sign build provenance through GitHub
+    name: GitHub provenance attestation
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -79,16 +76,16 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - name: Download the JAR already built with read-only permissions
+      - name: Download verified build
         uses: actions/download-artifact@v4
         with:
-          name: Super-Weak-Powers-0.10.1-Verified-Fabric-1.21.11
+          name: Character-Styles-0.1.0-Fabric-1.21.11
           path: dist
 
-      - name: Check SHA-256 a second time
+      - name: Recheck checksum
         run: cd dist && sha256sum -c SHA256SUMS.txt
 
-      - name: GitHub-signed build provenance attestation
+      - name: Attest JAR provenance
         uses: actions/attest@v4
         with:
-          subject-path: dist/super-weak-powers-0.10.1.jar
+          subject-path: dist/character-styles-0.1.0.jar

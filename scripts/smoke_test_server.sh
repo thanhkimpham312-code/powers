@@ -17,13 +17,13 @@ cleanup() {
 trap cleanup EXIT
 
 for attempt in $(seq 1 80); do
-  if grep -Eq 'Mixin apply for mod weakpowers failed|InvalidInjectionException|MixinTransformerError|Minecraft has crashed|A critical error has occurred' "$log_file"; then
+  if grep -Eq 'Mixin apply for mod characterstyles failed|InvalidInjectionException|MixinTransformerError|Minecraft has crashed|A critical error has occurred' "$log_file"; then
     echo 'Minecraft startup failed: bad mixin or runtime crash'
     tail -n 180 "$log_file"
     exit 1
   fi
   if grep -Eq 'Done \([0-9.,]+s\)!|Done \(' "$log_file"; then
-    echo 'Minecraft 1.21.11 headless startup succeeded; mixins passed class-loading.'
+    echo 'Minecraft 1.21.11 headless server startup succeeded with characterstyles mod.'
     tail -n 24 "$log_file"
     exit 0
   fi

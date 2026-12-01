@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Simple fail-closed source and JAR integrity audit for Super Weak Powers.
+"""Simple fail-closed source and JAR integrity audit for Character Styles.
 
 This is NOT a virus scanner, and cannot prove that the mod is risk-free.
 It detects common unrelated or unexpected executable/network behavior.
@@ -74,7 +74,7 @@ def audit_jar(filename: Path) -> None:
                 errors.append(f"Unexpected embedded executable/archive: {path}")
             if path.endswith(".class"):
                 found_classes = True
-                if not path.startswith("vn/weakpowers/"):
+                if not path.startswith("vn/characterstyles/"):
                     errors.append(f"Unexpected compiled class outside mod namespace: {path}")
             if e.file_size > 15 * 1024 * 1024:
                 errors.append(f"Unusually large embedded object: {path}")

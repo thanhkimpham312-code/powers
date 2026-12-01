@@ -1,0 +1,30 @@
+package vn.characterstyles;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.ParticleOptions;
+
+/** Exactly one playable character per player, each with a different combat role. */
+public enum CharacterKind {
+    WIND("wind","Kiếm Khách Gió","Lướt Phong",
+            "Chạy nước rút nhận Tốc Độ I.","R: xung lực gió đẩy quái, tăng tốc trong chốc lát.",
+            0x70D5ED,14),
+    FLAME("flame","Pháp Sư Lửa","Viêm Hoàn",
+            "Tự kháng lửa và dung nham.","R: đốt quái trong bán kính 8 khối.",
+            0xE95837,22),
+    STONE("stone","Hộ Vệ Đá","Địa Chấn",
+            "Kháng Cự I thường trực.","R: tạo giáp hấp thụ và làm chậm quái xung quanh.",
+            0x9297A7,26);
+
+    public final String id,title,skillName,passiveDescription,skillDescription;
+    public final int outfitColor,skillCooldownSeconds;
+    CharacterKind(String id,String title,String skillName,String passive,
+                  String skill,int color,int cd){
+        this.id=id;this.title=title;this.skillName=skillName;
+        passiveDescription=passive;skillDescription=skill;
+        outfitColor=color;skillCooldownSeconds=cd;
+    }
+    public static CharacterKind byId(String id){
+        for(CharacterKind kind:values())if(kind.id.equals(id))return kind;
+        return null;
+    }
+}
