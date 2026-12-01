@@ -1,10 +1,11 @@
 package vn.characterstyles;
 
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.particles.ParticleOptions;
-
 /** Exactly one playable character per player, each with a different combat role. */
 public enum CharacterKind {
+    ASSASSIN("toandaden","toandaden (Sát Thủ)","SON",
+            "5 tim; tối đa 15 đói; Speed II + Hero of the Village III; enchant +1 cấp với xác suất 80%.",
+            "Phím 1: SON chắn 1 đòn tấn công tiếp theo từ quái hoặc người chơi.",
+            0x161616,60),
     WIND("wind","Kiếm Khách Gió","Lướt Phong",
             "Chạy nước rút nhận Tốc Độ I.","R: xung lực gió đẩy quái, tăng tốc trong chốc lát.",
             0x70D5ED,14),
