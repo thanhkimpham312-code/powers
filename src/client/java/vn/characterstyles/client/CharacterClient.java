@@ -12,7 +12,7 @@ import org.lwjgl.glfw.GLFW;
 import vn.characterstyles.network.CharacterActionPayload;
 import vn.characterstyles.network.CharacterStatePayload;
 
-/** C = character chooser, R = active skill. */
+/** C = character chooser, 1 = assassin SON, R = other character skills. */
 public final class CharacterClient implements ClientModInitializer {
     private static final KeyMapping.Category CATEGORY=KeyMapping.Category.register(
             Identifier.fromNamespaceAndPath("characterstyles","controls"));
@@ -22,6 +22,9 @@ public final class CharacterClient implements ClientModInitializer {
     private static final KeyMapping CAST=KeyBindingHelper.registerKeyBinding(
             new KeyMapping("key.characterstyles.cast",
                     InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_R,CATEGORY));
+    private static final KeyMapping SON=KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.characterstyles.son",
+                    InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_1,CATEGORY));
     @Override public void onInitializeClient(){
         ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->
                 CharacterScreen.reset());
@@ -33,7 +36,12 @@ public final class CharacterClient implements ClientModInitializer {
                 }
             }
             while(CAST.consumeClick()){
-                if(client.player!=null&&client.screen==null)sendAction("cast");
+                if(client.player!=null&&client.screen==null
+                        &&!CharacterScreen.isAssassinSelected())sendAction("cast");
+            }
+            while(SON.consumeClick()){
+                if(client.player!=null&&client.screen==null
+                        &&CharacterScreen.isAssassinSelected())sendAction("cast");
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(CharacterStatePayload.TYPE,(packet,context)->
