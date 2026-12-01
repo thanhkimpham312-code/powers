@@ -10,11 +10,11 @@ import net.minecraft.world.item.ItemStack;
 import vn.weakpowers.network.PowerStatePayload;
 
 /**
- * Three permanent non-potion talents maximum, no fragment item or gene.
- * Distinct fourth rolls are compared and assigned to a chosen slot.
+ * Five permanent non-potion talents maximum, no fragment item or gene.
+ * Distinct sixth rolls are compared and assigned to a chosen slot.
  */
 public final class PowerState {
-    public static final int MAX_NORMALS=3;
+    public static final int MAX_NORMALS=5;
     private static final String OWNED="weakpowers.owned.";
     private static final String PENDING="weakpowers.pending.";
     private PowerState(){}
@@ -66,7 +66,7 @@ public final class PowerState {
         PowerKind rolled=available.get(p.getRandom().nextInt(available.size()));
         if(ownedNormals(p).size()<MAX_NORMALS){
             p.addTag(OWNED+rolled.id);
-            message(p,"§aNhận dị năng "+rolled.title+" ("+ownedNormals(p).size()+"/3).");
+            message(p,"§aNhận dị năng "+rolled.title+" ("+ownedNormals(p).size()+"/5).");
         }else{
             setPending(p,rolled);
             message(p,"§bRoll được "+rolled.title+". Nhấn 1, chọn dị năng cũ cần thay.");
@@ -123,7 +123,7 @@ public final class PowerState {
             if(pending(p)!=null){
                 setPending(p,null);
                 give(p,ModItems.CORE,1);
-                message(p,"§aGiữ 3 dị năng cũ. Đã hoàn 1 Lõi Dị Năng.");
+                message(p,"§aGiữ 5 dị năng cũ. Đã hoàn 1 Lõi Dị Năng.");
             }
         }
         sendState(p);

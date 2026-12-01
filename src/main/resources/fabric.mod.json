@@ -3,7 +3,7 @@
   "id": "weakpowers",
   "version": "${version}",
   "name": "Siêu Năng Lực Siêu Yếu",
-  "description": "50 narrow non-potion passive talents (max 3 owned) and 7 tactical condition-activated buff contracts.",
+  "description": "50 narrow non-potion passive talents (max 5 owned) and 7 tactical condition-activated buff contracts.",
   "authors": [
     "Weak Powers Project"
   ],

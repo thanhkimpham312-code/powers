@@ -10,8 +10,8 @@ import vn.weakpowers.ClientPowerCache;
 import vn.weakpowers.PowerKind;
 
 /**
- * Three specialty talents. On a fourth roll choose precisely which slot
- * gets replaced, or keep all three and recover the consumed core.
+ * Five specialty talents. On a sixth roll choose precisely which slot
+ * gets replaced, or keep all five and recover the consumed core.
  */
 public final class PowerScreen extends Screen {
     private static String pendingId="";
@@ -36,7 +36,7 @@ public final class PowerScreen extends Screen {
     }
     private PowerKind pending(){return PowerKind.byId(pendingId);}
     private int panelWidth(){return Math.max(100,Math.min(176,(width-28)/2));}
-    private int panelHeight(){return Math.max(80,Math.min(146,height-145));}
+    private int panelHeight(){return Math.max(80,Math.min(168,height-145));}
     private int buttonsY(){return 30+panelHeight()+8;}
     private void choose(int delta){
         if(owned.isEmpty())return;
@@ -58,7 +58,7 @@ public final class PowerScreen extends Screen {
                     b->WeakPowersClient.sendAction("keep"))
                     .bounds(cx+4,y+24,w,20).build());
         }else{
-            Button capacity=Button.builder(Component.literal("ĐÃ SỞ HỮU: "+owned.size()+"/3"),
+            Button capacity=Button.builder(Component.literal("ĐÃ SỞ HỮU: "+owned.size()+"/5"),
                     b->{}).bounds(cx-w-4,y+24,w*2+8,20).build();
             capacity.active=false;addRenderableWidget(capacity);
         }
@@ -88,11 +88,11 @@ public final class PowerScreen extends Screen {
     private void drawCollection(GuiGraphics g,int x,int y,int w,int h){
         g.fill(x,y,x+w,y+h,0xEC192337);
         g.fill(x,y,x+w,y+2,0xFFFBD27E);
-        line(g,x+7,y+8,"BỘ SƯU TẬP 3 Ô",0xFFFFD57A);
+        line(g,x+7,y+8,"BỘ SƯU TẬP 5 Ô",0xFFFFD57A);
         g.enableScissor(x+5,y+24,x+w-5,y+h-5);
-        for(int i=0;i<3;i++){
+        for(int i=0;i<5;i++){
             String value=i<owned.size()?(i+1)+". "+owned.get(i).title:(i+1)+". [Ô TRỐNG]";
-            wrap(g,value,x+7,y+30+i*32,w-14,i==selectedIndex?0xFFA6ECAF:0xFFE4E4E4);
+            wrap(g,value,x+7,y+30+i*23,w-14,i==selectedIndex?0xFFA6ECAF:0xFFE4E4E4);
         }
         g.disableScissor();
     }

@@ -1,4 +1,4 @@
-# Siêu Năng Lực Siêu Yếu v0.10.0
+# Siêu Năng Lực Siêu Yếu v0.10.1
 
 **Minecraft Java 1.21.11 • Fabric Loader 0.19.5 • Fabric API**
 
@@ -7,7 +7,7 @@ Bản này tăng từ **24 lên đúng 50 dị năng chính thức**. Có thể 
 ## Luật chơi
 
 - Chuột phải **Lõi Dị Năng** để gacha một năng lực ngẫu nhiên **chưa sở hữu**. Tất cả năng lực chưa sở hữu có xác suất ngang nhau.
-- Sở hữu **tối đa 3 dị năng**. Khi đủ 3 ô, kết quả mới hiện trong **menu phím 1** để so sánh hai cột, chuyển ô bằng ◀/▶ và bấm **THAY Ô NÀY** hoặc **GIỮ + HOÀN LÕI**. Chọn giữ được trả lại một Lõi.
+- Sở hữu **tối đa 5 dị năng**. Khi đủ 5 ô, kết quả mới hiện trong **menu phím 1** để so sánh hai cột, chuyển ô bằng ◀/▶ và bấm **THAY Ô NÀY** hoặc **GIỮ + HOÀN LÕI**. Chọn giữ được trả lại một Lõi. **Lần roll thứ 6** (khi đã đủ 5 ô) yêu cầu chọn 1 trong 5 dị năng để thay.
 - **Tất cả 50 dị năng đều là nội tại đặc thù**, không cấp potion buff, không cần nhấn nút riêng hay chờ hồi chiêu. Một số chỉ phát huy tác dụng khi bạn gặp loại khối, quái hoặc nguồn sát thương cụ thể.
 - **Chỉ 7 Khế Ước Ràng Buộc cấp buff.** Chuột phải khi đủ điều kiện, không đủ điều kiện không bị mất khế ước; không kèm debuff.
 - Không cần thêm vật phẩm mới cho 26 dị năng: chúng nằm trực tiếp trong pool của Lõi. Số vật phẩm vẫn là 8 (Lõi + 7 Khế Ước), có 8 công thức và texture riêng.
@@ -98,8 +98,14 @@ Khi **thiếu điều kiện**, vật phẩm không bị tiêu hao; mô tả ite
 ## Cài đặt
 
 1. Vào [GitHub Actions](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml).
-2. Chọn lượt build có dấu xanh phiên bản **v0.10.0**.
-3. Tải artifact `Super-Weak-Powers-0.10.0-Verified-Fabric-1.21.11`; giải nén và lấy `super-weak-powers-0.10.0.jar`.
+2. Chọn lượt build có dấu xanh phiên bản **v0.10.1**.
+3. Tải artifact `Super-Weak-Powers-0.10.1-Verified-Fabric-1.21.11`; giải nén và lấy `super-weak-powers-0.10.1.jar`.
 4. Đưa JAR vào thư mục `mods` của Fabric 1.21.11 cùng Fabric API. Xóa các JAR Super Weak Powers cũ khỏi thư mục `mods`.
 
 **Nâng cấp từ v0.9.0:** 24 dị năng hiện có được giữ lại trong world; 26 dị năng mới tự xuất hiện trong pool gacha. Gen và Mảnh Dị Năng vẫn bị loại bỏ. Hãy sao lưu world trước khi nâng cấp. GitHub Actions kiểm tra cấu trúc JAR, tài nguyên, khởi động máy chủ Fabric và chứng thực SHA-256; việc build xanh chưa thay thế kiểm tra mọi năng lực bằng tay trong game.
+
+## Thay đổi v0.10.1
+
+- Nâng số ô dị năng mỗi người chơi từ **3 lên 5**. Người đang có 3 dị năng giữ nguyên và có thể roll thêm hai ô trống.
+- Sau khi đủ 5 ô, lần roll mới được đưa vào trạng thái chờ. Menu phím **1** hiển thị **5 dị năng** và dùng ◀/▶ chọn ô bị thay, hoặc giữ nguyên và nhận lại Lõi Dị Năng.
+- **50 dị năng nội tại** và **7 khế ước buff có điều kiện** giữ nguyên. Không có Gen, không có Mảnh Dị Năng.

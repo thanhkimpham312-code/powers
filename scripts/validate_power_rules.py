@@ -36,8 +36,13 @@ assert not (base/"PowerEngine.java").exists()
 assert "MobEffectInstance" not in mining and "MobEffectInstance" not in damage
 assert "MobEffects" not in mining and "MobEffects" not in damage
 assert "ServerTickEvents" not in mod
-assert "MAX_NORMALS=3" in state
+assert "MAX_NORMALS=5" in state
 assert "ownedNormals(p).size()<MAX_NORMALS" in state
+assert "for(int i=MAX_NORMALS;i<owned.size();i++)" in state
+assert "ownedNormals(p).size()==MAX_NORMALS" in state
+assert "for(int i=0;i<5;i++)" in menu
+assert "BỘ SƯU TẬP 5 Ô" in menu
+assert 'owned.size()+"/5"' in menu
 assert "if(!hasNormal(p,kind))available.add(kind)" in state
 assert "replace:" in state and "give(p,ModItems.CORE,1)" in state
 assert "FRAGMENT" not in state and "FRAGMENT" not in items
@@ -62,4 +67,4 @@ assert "weakpowers.mixins.json" in Path("src/main/resources/fabric.mod.json").re
 for damage_type in ("DamageTypeTags.IS_EXPLOSION","DamageTypeTags.IS_PROJECTILE",
                     "DamageTypes.DROWN","DamageTypes.FREEZE"):
     assert damage_type in damage
-print("Gameplay rules passed: 50 functional niche powers (unique IDs), 3 slots, 7 conditional buff pacts, no fragments/genes.")
+print("Gameplay rules passed: 50 functional niche powers (unique IDs), 5 slots, 7 conditional buff pacts, no fragments/genes.")
