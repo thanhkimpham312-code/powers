@@ -121,7 +121,7 @@ public final class SonEngine {
         UUID id=target.getUUID();
         Highlight h=HIGHLIGHTS.get(id);
         if(h==null){
-            Scoreboard scoreboard=owner.getServer().getScoreboard();
+            Scoreboard scoreboard=owner.level().getServer().getScoreboard();
             String name=target.getScoreboardName();
             PlayerTeam old=scoreboard.getPlayersTeam(name);
             h=new Highlight(target,old==null?null:old.getName(),target.hasGlowingTag());
@@ -140,7 +140,7 @@ public final class SonEngine {
         h.owners.remove(owner);
         if(!h.owners.isEmpty())return;
         HIGHLIGHTS.remove(target.getUUID());
-        Scoreboard board=target.getServer().getScoreboard();
+        Scoreboard board=((ServerLevel)target.level()).getServer().getScoreboard();
         String name=target.getScoreboardName();
         PlayerTeam current=board.getPlayersTeam(name);
         if(current!=null&&current.getName().equals(TEAM_NAME)){
@@ -275,7 +275,7 @@ public final class SonEngine {
     public static void tick(MinecraftServer server){
         for(var e:new ArrayList<>(MARKS.entrySet())){
             LivingEntity target=e.getValue().target();
-            if(!target.isAlive()||target.isRemoved()||target.getServer()==null)
+            if(!target.isAlive()||target.isRemoved()||!(target.level() instanceof ServerLevel))
                 clearMark(e.getKey());
         }
         for(var e:new ArrayList<>(DOMAINS.entrySet())){
