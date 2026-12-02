@@ -60,7 +60,13 @@ assert recipe["result"]["id"]=="characterstyles:hidden_gem_toandaden"
 definition=json.loads(Path("src/main/resources/assets/characterstyles/items/hidden_gem_toandaden.json").read_text())
 assert definition["model"]["model"]=="characterstyles:item/hidden_gem_toandaden"
 model=json.loads(Path("src/main/resources/assets/characterstyles/models/item/hidden_gem_toandaden.json").read_text())
-assert model["textures"]["layer0"]=="minecraft:item/echo_shard"
+assert model["textures"]["layer0"]=="characterstyles:item/hidden_gem_toandaden"
+texture=Path("src/main/resources/assets/characterstyles/textures/item/hidden_gem_toandaden.png")
+assert texture.is_file(), "Missing unique Hidden Gem texture"
+raw=texture.read_bytes()
+assert len(raw)>500, "Texture suspiciously empty"
+assert raw[:8].hex()=="89504e470d0a1a0a"
+assert (int.from_bytes(raw[16:20],"big"),int.from_bytes(raw[20:24],"big"))==(64,64)
 metadata=json.loads(Path("src/main/resources/fabric.mod.json").read_text())
 assert metadata["id"]=="characterstyles"
 assert "weakpowers" not in str(metadata)
@@ -68,4 +74,4 @@ for name in ("vi_vn","en_us"):
     lang=json.loads((Path("src/main/resources/assets/characterstyles/lang")/f"{name}.json").read_text())
     assert "key.characterstyles.menu" in lang
     assert "key.characterstyles.cast" in lang
-print("Character assertions passed: 4 classes, gem unlock, automatic SON, no SON key, enchant and stats.")
+print("Character assertions passed: 4 classes, gem unlock, unique 64x64 texture, automatic SON, enchant and stats.")
