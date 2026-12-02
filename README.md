@@ -1,51 +1,52 @@
-# Character Styles v0.3.1 — Hidden Gem: toandaden
+# Character Styles v0.3.2 — Nhận Sát Thủ bằng Hidden Gem
 
-Minecraft Java **1.21.11 / Fabric Loader + Fabric API**. Đây là **mod Character riêng**, nằm trên nhánh `character-mod` của repository `powers`. Không thay đổi mod `weakpowers` trên nhánh `main`.
+Dành cho **Minecraft Java 1.21.11 • Fabric + Fabric API**. Dự án độc lập ở nhánh `character-mod` của repository `powers`. Không thay đổi `Super Weak Powers` trên nhánh `main`.
 
-## Vật phẩm mới: Hidden Gem - toandaden
+## Nhận nhân vật: Không cần menu
 
-- **ID:** `characterstyles:hidden_gem_toandaden`
-- **Hình biểu tượng:** **texture pixel-art riêng 64×64**: tinh thể Sát Thủ đen/xám đậm, lõi tím và các tia xanh lam; không còn dùng texture Echo Shard.
-- **Cách dùng:** cầm viên Gem, **chuột phải** → mở khóa vĩnh viễn toandaden (Sát Thủ) và chuyển sang nhân vật này.
-- **Tiêu hao:** chỉ mất **1 viên Gem trong lần mở khóa đầu tiên**, không mất HP/XP. Sau đó có thể chọn lại toandaden trong menu **C** mà không cần Gem mới.
-- Nếu đang ở thời gian khóa đổi nhân vật 30 giây, chuột phải sẽ báo còn bao nhiêu giây; **không tiêu hao Gem khi thất bại**.
-- Khi chưa mở khóa, menu C có thẻ Sát Thủ nhưng nút sẽ ghi **CẦN GEM**, không thể chọn lách qua vật phẩm.
-- Người đã chọn toandaden trong bản v0.2.0 **được tự động công nhận đã mở khóa** khi đăng nhập vào world v0.3.1, không cần tìm Gem lại.
+- **Đã xóa màn hình chọn nhân vật và keybind C.** Không còn nút để chọn nhân vật từ menu.
+- Muốn trở thành **toandaden – Sát Thủ**, cầm **Hidden Gem – toandaden** và **nhấn chuột phải**. Ngay lúc đó nhân vật đổi sang Sát Thủ, không yêu cầu chờ 30 giây để đổi.
+- ID vật phẩm: `characterstyles:hidden_gem_toandaden`. Dùng texture pixel-art riêng **64×64** đen–tím–xanh.
+- **Chỉ tiêu hao viên Hidden Gem trong lần mở khóa đầu tiên**. Nhân vật được lưu bằng tag người chơi và tồn tại sau khi thoát vào lại thế giới.
+- Nếu đã mở khóa ở bản trước, dùng Hidden Gem lần nữa có thể đưa người chơi trở lại toandaden **mà không mất vật phẩm**. Người chơi đã chọn Sát Thủ ở bản cũ vẫn được nhận diện.
+- Đã loại bỏ tính năng **tặng áo da/trang phục** khi nhận Sát Thủ; không cần mặc trang phục để có các sức mạnh. Áo da đã nhận trong các bản cũ không bị tự xóa khỏi túi đồ.
 
-**Công thức chế tạo** (bàn crafting 3×3):
+Công thức crafting Hidden Gem (3×3):
 
 ```text
-Obsidian     Echo Shard     Obsidian
-Echo Shard   Amethyst Shard Echo Shard
-Obsidian     Echo Shard     Obsidian
+Obsidian      Echo Shard      Obsidian
+Echo Shard    Amethyst Shard  Echo Shard
+Obsidian      Echo Shard      Obsidian
 ```
 
-Trong Creative hoặc để thử nhanh: `/give @s characterstyles:hidden_gem_toandaden`.
+Để lấy thử trong Creative:
 
-## SON giờ là nội tại tự động — xóa keybind
+```mcfunction
+/give @s characterstyles:hidden_gem_toandaden
+```
 
-**Đã xóa hoàn toàn keybind phím 1 dành cho SON.** Không còn nút kích hoạt SON, không cần nhấn phím **R** cho toandaden.
+## Chỉ số và sức mạnh của toandaden
 
-Khi chọn Sát Thủ, nếu **SON đã hết hồi chiêu**, đòn tấn công hợp lệ đầu tiên từ **quái thù địch hoặc người chơi khác** sẽ bị **chặn hoàn toàn, không trừ HP**. Sau khi chặn, SON bắt đầu **hồi 60 giây**; trong thời gian đó các đòn tiếp theo vẫn gây sát thương như bình thường. Hết 60 giây, SON tự sẵn sàng chặn đòn kế tiếp. SON không chặn rơi, lửa, dung nham, ngạt hoặc những loại sát thương môi trường.
+| Khả năng | Thiết lập |
+|---|---|
+| Máu tối đa | **5 tim / 10 HP** |
+| Thanh đói tối đa | **15 điểm đói** (HUD vanilla vẫn có 20 nấc nhưng không thể vượt 15 khi là Sát Thủ) |
+| Buff thường trực | **Speed II** và **Hero of the Village III** |
+| Phù phép | Qua bàn enchant: **80% xác suất nâng các enchant thêm 1 cấp**, không vượt giới hạn cấp enchant Minecraft |
+| Nội tại SON | **Tự động chặn hoàn toàn một đòn tấn công** kế tiếp từ quái thù địch hoặc người chơi khác, kể cả đạn có nguồn tấn công hợp lệ |
+| Hồi SON | **30 giây kể từ lúc chặn đòn**; hết hồi chiêu tự bảo vệ lại. Không cần bấm phím |
+| SON không chặn | Sát thương rơi, lửa/dung nham, ngạt, môi trường |
+| Ngoại hình | **Không yêu cầu hoặc tự cấp trang phục**; người chơi có thể mặc giáp bình thường |
 
-**Giữ nguyên đặc điểm Sát Thủ:** 5 tim tối đa, 15 điểm đói tối đa, Speed II, Hero of the Village III, và khi dùng bàn enchant có 80% cơ hội tăng một cấp phù phép (không vượt cấp tối đa bình thường). Áo da màu đen và hiệu ứng khói riêng không thay đổi.
+## Các nhân vật cũ
 
-## Ba nhân vật khác
-
-Kiếm Khách Gió (Lướt Phong, R, 14 giây), Pháp Sư Lửa (Viêm Hoàn, R, 22 giây), Hộ Vệ Đá (Địa Chấn, R, 26 giây) không thay đổi. Dùng **C** để mở menu chọn nhân vật và **R** cho kỹ năng chủ động của ba nhân vật này. Khi đã mở khóa toandaden, cũng có thể chuyển lại từ menu C sau thời gian chờ 30 giây.
+Ba nhân vật Kiếm Khách Gió, Pháp Sư Lửa và Hộ Vệ Đá vẫn được giữ trong mã để không ảnh hưởng dữ liệu thế giới cũ, nhưng **không còn menu để chọn chúng**; mod hiện chỉ có cách kích hoạt mới qua Hidden Gem dành cho toandaden. Phím **R** chỉ còn phục vụ các kỹ năng chủ động nếu một thế giới cũ đang sở hữu một trong ba nhân vật đó. SON luôn tự động, không có phím riêng.
 
 ## Cài đặt
 
-1. Cài Minecraft Java 1.21.11, Fabric Loader và Fabric API.
-2. Vào [GitHub Actions của nhánh character-mod](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml?query=branch%3Acharacter-mod), chọn lượt build **v0.3.1** thành công.
-3. Tải artifact `Character-Styles-0.3.1-Fabric-1.21.11`, giải nén để lấy `character-styles-0.3.1.jar`.
-4. Xóa mọi bản `character-styles-0.2.0.jar` hoặc `character-styles-0.3.0.jar` cũ khỏi `mods`, đưa JAR mới vào. Có thể cài song song với `super-weak-powers`.
+1. Cài Minecraft Java 1.21.11 với Fabric Loader và Fabric API.
+2. Mở [lượt build của nhánh character-mod trên GitHub](https://github.com/thanhkimpham312-code/powers/actions/workflows/build-weak-powers.yml?query=branch%3Acharacter-mod) và tải artifact **Character-Styles-0.3.2-Fabric-1.21.11** của bản build thành công.
+3. Giải nén lấy `character-styles-0.3.2.jar`, bỏ các JAR `character-styles` cũ khỏi thư mục `mods` rồi đưa bản mới vào.
+4. Sao lưu world trước khi cập nhật. Mod này cài đồng thời được với `super-weak-powers`.
 
-Bản build CI kiểm tra mã, công thức, item model, compile Java, khởi động thử Fabric, kiểm tra checksum JAR và chứng thực GitHub. **Khởi động server không thay thế việc kiểm thử tính năng tận tay trong Minecraft.** Nên sao lưu world trước khi cập nhật.
-
-## v0.3.1 — Texture riêng cho Hidden Gem
-
-- Bổ sung `assets/characterstyles/textures/item/hidden_gem_toandaden.png` (64×64 RGBA trong suốt), thiết kế **đen – tím – xanh lam** độc quyền cho toandaden.
-- Model `assets/characterstyles/models/item/hidden_gem_toandaden.json` dùng trực tiếp texture của mod, **không tham chiếu Echo Shard**.
-- Tên item, ID, công thức, cách chuột phải mở khóa, và SON nội tại **không đổi**.
-- Bổ sung kiểm thử asset và kiểm tra texture có thực sự được đóng gói trong JAR.
+CI kiểm tra nguồn, dữ liệu, biên dịch Java, khởi động máy chủ Fabric thật, kiểm tra texture và nội dung JAR, kiểm SHA-256 và chứng thực GitHub. **CI không thay thế kiểm thử tình huống SON trong game bằng tay.**

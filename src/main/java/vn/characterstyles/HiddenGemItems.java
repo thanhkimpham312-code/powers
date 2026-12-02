@@ -23,7 +23,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * One-time consumable character unlock. Right-click to equip the Assassin.
- * Players with the unlock tag can later select him using the C menu.
+ * No GUI is required; the selected character persists through relogging.
  */
 public final class HiddenGemItems {
     public static final Item TOANDADEN=register("hidden_gem_toandaden");
@@ -45,8 +45,8 @@ public final class HiddenGemItems {
             if(user.isSpectator())return InteractionResult.PASS;
             if(level.isClientSide())return InteractionResult.SUCCESS;
             if(!(user instanceof ServerPlayer player))return InteractionResult.PASS;
-            boolean unlocked=CharacterEngine.activateGem(player);
-            if(unlocked&&!player.getAbilities().instabuild)
+            boolean firstUnlock=CharacterEngine.activateGem(player);
+            if(firstUnlock&&!player.getAbilities().instabuild)
                 player.getItemInHand(hand).shrink(1);
             CharacterEngine.sendState(player);
             return InteractionResult.SUCCESS;

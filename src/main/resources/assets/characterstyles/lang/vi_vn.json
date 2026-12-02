@@ -1,9 +1,8 @@
 {
   "key.category.characterstyles.controls": "Character Styles",
-  "key.characterstyles.menu": "Mở menu chọn nhân vật (C)",
   "key.characterstyles.cast": "Dùng kỹ năng nhân vật (R)",
   "item.characterstyles.hidden_gem_toandaden": "Hidden Gem - toandaden",
-  "tooltip.characterstyles.hidden_gem_toandaden.1": "Chuột phải: mở khóa vĩnh viễn nhân vật toandaden (Sát Thủ).",
-  "tooltip.characterstyles.hidden_gem_toandaden.2": "Gem tiêu hao một lần; sau đó chọn lại bằng menu C.",
-  "tooltip.characterstyles.hidden_gem_toandaden.3": "SON tự chặn 1 đòn của kẻ địch, hồi 60 giây, không dùng phím."
+  "tooltip.characterstyles.hidden_gem_toandaden.1": "Chuột phải: trở thành toandaden (Sát Thủ), không cần menu.",
+  "tooltip.characterstyles.hidden_gem_toandaden.2": "Mở khóa một lần, nhận nhân vật vĩnh viễn. Không cần trang phục.",
+  "tooltip.characterstyles.hidden_gem_toandaden.3": "SON tự chặn một đòn của kẻ địch, hồi 30 giây, không cần phím."
 }

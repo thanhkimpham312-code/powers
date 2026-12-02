@@ -12,40 +12,32 @@ import org.lwjgl.glfw.GLFW;
 import vn.characterstyles.network.CharacterActionPayload;
 import vn.characterstyles.network.CharacterStatePayload;
 
-/** C opens character selection; R casts active skills for other classes. */
+/**
+ * No character menu or selection key. Hidden Gem unlocks the Assassin.
+ * R is retained solely for users who already had a legacy active class.
+ */
 public final class CharacterClient implements ClientModInitializer {
     private static final KeyMapping.Category CATEGORY=KeyMapping.Category.register(
             Identifier.fromNamespaceAndPath("characterstyles","controls"));
-    private static final KeyMapping MENU=KeyBindingHelper.registerKeyBinding(
-            new KeyMapping("key.characterstyles.menu",
-                    InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_C,CATEGORY));
     private static final KeyMapping CAST=KeyBindingHelper.registerKeyBinding(
             new KeyMapping("key.characterstyles.cast",
                     InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_R,CATEGORY));
+    private static String selectedId="";
+
     @Override public void onInitializeClient(){
-        ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->
-                CharacterScreen.reset());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->selectedId="");
         ClientTickEvents.END_CLIENT_TICK.register(client->{
-            while(MENU.consumeClick()){
-                if(client.player!=null&&client.screen==null){
-                    client.setScreen(new CharacterScreen());
-                    sendAction("state");
-                }
-            }
             while(CAST.consumeClick()){
                 if(client.player!=null&&client.screen==null
-                        &&!CharacterScreen.isAssassinSelected())sendAction("cast");
+                        &&!selectedId.equals("toandaden")
+                        &&ClientPlayNetworking.canSend(CharacterActionPayload.TYPE))
+                    ClientPlayNetworking.send(new CharacterActionPayload("cast"));
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(CharacterStatePayload.TYPE,(packet,context)->
                 context.client().execute(()->{
-                    CharacterScreen.update(packet.summary());
-                    if(context.client().screen instanceof CharacterScreen screen)
-                        screen.refreshFromServer();
+                    String[] fields=packet.summary().split("\\|",-1);
+                    if(fields.length>=1)selectedId=fields[0];
                 }));
-    }
-    public static void sendAction(String action){
-        if(ClientPlayNetworking.canSend(CharacterActionPayload.TYPE))
-            ClientPlayNetworking.send(new CharacterActionPayload(action));
     }
 }

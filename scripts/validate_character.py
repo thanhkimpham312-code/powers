@@ -1,77 +1,66 @@
 #!/usr/bin/env python3
-"""Lightweight source assertions; GitHub Actions also compiles and starts Fabric."""
+"""Check Hidden Gem-only activation, 30s automatic SON, no character GUI/outfit.
+Actual Minecraft compile, launch smoke-test and JAR validation run separately.
+"""
 from pathlib import Path
-import re,json
-
+import json,re
 main=Path("src/main/java/vn/characterstyles")
 client=Path("src/client/java/vn/characterstyles/client")
-kind=(main/"CharacterKind.java").read_text()
-engine=(main/"CharacterEngine.java").read_text()
-mod=(main/"CharacterMod.java").read_text()
-screen=(client/"CharacterScreen.java").read_text()
-keys=(client/"CharacterClient.java").read_text()
-classes=re.findall(r'^    ([A-Z]+)\("[a-z]+","',kind,re.M)
-assert classes==["ASSASSIN","WIND","FLAME","STONE"],classes
-assert all(f"case {name} ->" in engine for name in classes)
-assert "CharacterKind.byId" in engine
-assert 'p.getTags()' in engine and 'p.addTag(SELECTED+choice.id)' in engine
-assert "DataComponents.DYED_COLOR" in engine
-assert "DataComponents.CUSTOM_NAME" in engine
-assert "COSTUME+kind.id" in engine
-assert "if(old!=null&&changeSecondsLeft(p)>0)" in engine
-assert "CAST_UNTIL" in engine and "CHANGE_UNTIL" in engine
-assert "ASSASSIN_HP_ID" in engine
-assert "ASSASSIN_HP_MODIFIER" in engine
+engine=(main/"CharacterEngine.java").read_text(encoding="utf-8")
+kind=(main/"CharacterKind.java").read_text(encoding="utf-8")
+mod=(main/"CharacterMod.java").read_text(encoding="utf-8")
+gem=(main/"HiddenGemItems.java").read_text(encoding="utf-8")
+controls=(client/"CharacterClient.java").read_text(encoding="utf-8")
+types=re.findall(r'^    ([A-Z]+)\("[a-z]+","',kind,re.M)
+assert types==["ASSASSIN","WIND","FLAME","STONE"]
+assert "SON" in kind and "0x161616,30)" in kind
+assert "hồi 30 giây" in kind
+assert "consumeSonBlock(ServerPlayer p,DamageSource source)" in engine
+assert "secondsLeft(p)>0" in engine
+assert "p.level().getGameTime()+20L*30" in engine
+assert "Hồi 30 giây" in engine
+assert "ServerLivingEntityEvents.ALLOW_DAMAGE" in mod
+assert "ASSASSIN_UNLOCKED" in engine and 'p.addTag(ASSASSIN_UNLOCKED)' in engine
+assert "activateGem(ServerPlayer p)" in engine
+assert 'p.addTag(SELECTED+CharacterKind.ASSASSIN.id)' in engine
+assert 'firstUnlock=!assassinUnlocked(p)' in engine
+assert "CharacterEngine.activateGem(player)" in gem
+assert 'if(firstUnlock&&!player.getAbilities().instabuild)' in gem
+assert "HiddenGemItems.initialize()" in mod
+assert "migrateLegacyAssassin" in mod
+assert "CHARACTER" not in engine or "CharacterKind" in engine  # keep game data
+# Removing the selection screen must also remove its usable network command.
+assert not (client/"CharacterScreen.java").exists()
+assert "GLFW_KEY_C" not in controls and "MENU" not in controls
+assert "CharacterScreen" not in controls
+assert 'action.startsWith("select:")' not in engine
+assert "CHANGE_LOCK" not in engine and "changeSecondsLeft" not in engine
+assert "grantCostume" not in engine and "COSTUME" not in engine
+assert "LEATHER_CHESTPLATE" not in engine and "DYED_COLOR" not in engine
+assert "GLFW_KEY_1" not in controls
 assert "MobEffects.SPEED,60,1" in engine
 assert "MobEffects.HERO_OF_THE_VILLAGE,60,2" in engine
-assert "getFoodLevel()>15" in engine
-assert "SON_READY" not in engine and "consumeSonBlock" in engine
-assert "secondsLeft(p)>0" in engine
-assert "CAST_UNTIL.put(p.getUUID(),p.level().getGameTime()+20L*60)" in engine
-assert "ASSASSIN_UNLOCKED" in engine
-assert "activateGem(ServerPlayer p)" in engine
-assert "CharacterKind.ASSASSIN&&!assassinUnlocked(p)" in engine
-assert '"|"+(assassinUnlocked(p)?"1":"0")' in engine
-assert "ServerLivingEntityEvents.ALLOW_DAMAGE" in mod
-mixin=Path("src/main/java/vn/characterstyles/mixin/EnchantmentMenuMixin.java").read_text()
-assert "0.80f" in mixin
-assert "CharacterKind.ASSASSIN" in mixin
+assert "getFoodLevel()>15" in engine and "ASSASSIN_HP_MODIFIER" in engine
+assert 'GLFW_KEY_R' in controls  # legacy active skills, unrelated to SON
+mixin=(main/"mixin/EnchantmentMenuMixin.java").read_text(encoding="utf-8")
+assert "0.80f" in mixin and "CharacterKind.ASSASSIN" in mixin
 assert "before+1" in mixin and "getMaxLevel()" in mixin
 assert "clickMenuButton" in mixin
-assert "characterstyles.mixins.json" in Path("src/main/resources/fabric.mod.json").read_text()
-assert "ServerPlayNetworking.send" in engine
-assert "ServerTickEvents.END_SERVER_TICK" in mod
-assert "GLFW_KEY_C" in keys and "GLFW_KEY_R" in keys
-assert 'CharacterClient.sendAction("select:"+kind.id)' in screen
-assert "select.active=!isSelected&&changeLeft==0" in screen
-assert "cardX(i)" in screen and "cardY(i)" in screen
-assert "GLFW_KEY_1" not in keys
-assert '"key.characterstyles.son"' not in keys
-assert "isAssassinSelected()" in keys
-assert "&&(kind!=CharacterKind.ASSASSIN||assassinUnlocked)" in screen
-assert 'fields.length!=4' in screen
-item=Path("src/main/java/vn/characterstyles/HiddenGemItems.java").read_text()
-assert 'hidden_gem_toandaden' in item
-assert 'CharacterEngine.activateGem(player)' in item
-assert 'if(unlocked&&!player.getAbilities().instabuild)' in item
-assert 'HiddenGemItems.initialize()' in mod
 recipe=json.loads(Path("src/main/resources/data/characterstyles/recipe/hidden_gem_toandaden.json").read_text())
 assert recipe["result"]["id"]=="characterstyles:hidden_gem_toandaden"
-definition=json.loads(Path("src/main/resources/assets/characterstyles/items/hidden_gem_toandaden.json").read_text())
-assert definition["model"]["model"]=="characterstyles:item/hidden_gem_toandaden"
-model=json.loads(Path("src/main/resources/assets/characterstyles/models/item/hidden_gem_toandaden.json").read_text())
+asset=Path("src/main/resources/assets/characterstyles")
+model=json.loads((asset/"models/item/hidden_gem_toandaden.json").read_text())
 assert model["textures"]["layer0"]=="characterstyles:item/hidden_gem_toandaden"
-texture=Path("src/main/resources/assets/characterstyles/textures/item/hidden_gem_toandaden.png")
-assert texture.is_file(), "Missing unique Hidden Gem texture"
-raw=texture.read_bytes()
-assert len(raw)>500, "Texture suspiciously empty"
-assert raw[:8].hex()=="89504e470d0a1a0a"
-assert (int.from_bytes(raw[16:20],"big"),int.from_bytes(raw[20:24],"big"))==(64,64)
+image=(asset/"textures/item/hidden_gem_toandaden.png").read_bytes()
+assert image[:8].hex()=="89504e470d0a1a0a"
+assert (int.from_bytes(image[16:20],"big"),int.from_bytes(image[20:24],"big"))==(64,64)
+for lang in ("vi_vn","en_us"):
+    entry=json.loads((asset/"lang"/f"{lang}.json").read_text(encoding="utf-8"))
+    assert "key.characterstyles.menu" not in entry
+    assert "key.characterstyles.son" not in entry
+    assert "item.characterstyles.hidden_gem_toandaden" in entry
+    assert "30" in entry["tooltip.characterstyles.hidden_gem_toandaden.3"]
 metadata=json.loads(Path("src/main/resources/fabric.mod.json").read_text())
 assert metadata["id"]=="characterstyles"
-assert "weakpowers" not in str(metadata)
-for name in ("vi_vn","en_us"):
-    lang=json.loads((Path("src/main/resources/assets/characterstyles/lang")/f"{name}.json").read_text())
-    assert "key.characterstyles.menu" in lang
-    assert "key.characterstyles.cast" in lang
-print("Character assertions passed: 4 classes, gem unlock, unique 64x64 texture, automatic SON, enchant and stats.")
+assert "characterstyles.mixins.json" in metadata["mixins"]
+print("Gameplay audit passed: Gem-only toandaden, 30s SON, no menu/key C, no outfit, 64x64 texture.")

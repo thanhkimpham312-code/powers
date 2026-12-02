@@ -3,7 +3,7 @@
   "id": "characterstyles",
   "version": "${version}",
   "name": "Character Styles — Nhân Vật Và Kỹ Năng",
-  "description": "Four characters including toandaden Assassin, unlocked with Hidden Gem and automatic SON defense.",
+  "description": "Hidden Gem directly equips toandaden Assassin; passive SON blocks one enemy hit every 30s. No character menu or costume.",
   "authors": [
     "Character Styles Project"
   ],

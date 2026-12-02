@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -18,26 +17,20 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import vn.characterstyles.network.CharacterStatePayload;
 
-/** Authoritative rules and persistent scoreboard-tag character choice. */
+/** Hidden Gem-based character selection and persistent scoreboard-tag assignment. */
 public final class CharacterEngine {
     private static final String SELECTED="characterstyles.selected.";
-    private static final String COSTUME="characterstyles.costume.";
     private static final String ASSASSIN_UNLOCKED="characterstyles.unlocked.toandaden";
     private static final Identifier ASSASSIN_HP_ID=
             Identifier.fromNamespaceAndPath("characterstyles","toandaden_five_hearts");
     private static final AttributeModifier ASSASSIN_HP_MODIFIER=
             new AttributeModifier(ASSASSIN_HP_ID,-10.0,AttributeModifier.Operation.ADD_VALUE);
     private static final Map<UUID,Long> CAST_UNTIL=new HashMap<>();
-    private static final Map<UUID,Long> CHANGE_UNTIL=new HashMap<>();
-    private static final int CHANGE_LOCK=30*20;
     private CharacterEngine(){}
 
     public static boolean assassinUnlocked(ServerPlayer player){
@@ -63,14 +56,11 @@ public final class CharacterEngine {
     public static long secondsLeft(ServerPlayer p){
         return Math.max(0,(CAST_UNTIL.getOrDefault(p.getUUID(),0L)-p.level().getGameTime()+19)/20);
     }
-    public static long changeSecondsLeft(ServerPlayer p){
-        return Math.max(0,(CHANGE_UNTIL.getOrDefault(p.getUUID(),0L)-p.level().getGameTime()+19)/20);
-    }
     public static void sendState(ServerPlayer p){
         CharacterKind kind=selected(p);
         ServerPlayNetworking.send(p,new CharacterStatePayload(
                 (kind==null?"":kind.id)+"|"+secondsLeft(p)+"|"+
-                changeSecondsLeft(p)+"|"+(assassinUnlocked(p)?"1":"0")));
+                "0|"+(assassinUnlocked(p)?"1":"0")));
     }
     /**
      * Passive SON triggers automatically on the next qualifying hostile hit.
@@ -82,37 +72,43 @@ public final class CharacterEngine {
         if(!(source.getEntity() instanceof Monster)
                 &&!(source.getEntity() instanceof ServerPlayer))return false;
         if(source.getEntity()==p)return false;
-        CAST_UNTIL.put(p.getUUID(),p.level().getGameTime()+20L*60);
+        CAST_UNTIL.put(p.getUUID(),p.level().getGameTime()+20L*30);
         p.level().sendParticles(ParticleTypes.SMOKE,p.getX(),p.getY()+1,p.getZ(),
                 35,.5,.8,.5,.035);
-        p.displayClientMessage(Component.literal("§8SON §ađã chặn một đòn! Hồi 60 giây."),true);
+        p.displayClientMessage(Component.literal("§8SON §ađã chặn một đòn! Hồi 30 giây."),true);
         sendState(p);
         return true;
     }
 
-    /** The gem is consumed exactly once to unlock and equip toandaden. */
+    /**
+     * Hidden Gem is the ONLY way to select toandaden.
+     * Consumed once on first unlock, with the chosen character persisted
+     * in the vanilla player's scoreboard tags (survives rejoining).
+     * An already-unlocked character can be re-equipped with another gem,
+     * without consuming the gem, for players migrating from older worlds.
+     */
     public static boolean activateGem(ServerPlayer p){
         if(!p.isAlive()||p.isSpectator())return false;
-        if(assassinUnlocked(p)){
-            p.displayClientMessage(Component.literal(
-                    "§eĐã mở khóa toandaden. Có thể chọn lại trong menu C."),true);
-            return false;
-        }
-        if(selected(p)!=null && changeSecondsLeft(p)>0){
-            message(p,"§eChưa thể kích hoạt Gem: còn "+changeSecondsLeft(p)+
-                    " giây trước khi được đổi nhân vật.");
-            return false;
-        }
+        boolean firstUnlock=!assassinUnlocked(p);
         p.addTag(ASSASSIN_UNLOCKED);
-        if(choose(p,CharacterKind.ASSASSIN)){
-            message(p,"§8Hidden Gem – toandaden §ađã mở khóa Sát Thủ vĩnh viễn!");
-            return true;
+
+        if(selected(p)!=CharacterKind.ASSASSIN){
+            for(String tag:new ArrayList<>(p.getTags()))
+                if(tag.startsWith(SELECTED))p.removeTag(tag);
+            p.addTag(SELECTED+CharacterKind.ASSASSIN.id);
+            syncAssassinStats(p,true);
+            message(p,"§aBạn đã trở thành toandaden (Sát Thủ)! SON chặn đòn tự động.");
+        }else{
+            message(p,"§eBạn đã là toandaden; Hidden Gem không bị tiêu hao.");
         }
-        p.removeTag(ASSASSIN_UNLOCKED);
-        return false;
+
+        if(firstUnlock)
+            message(p,"§8Hidden Gem – toandaden §ađã mở khóa nhân vật vĩnh viễn.");
+        sendState(p);
+        return firstUnlock;
     }
 
-    /** Reversible, transient modifier; never overwrites vanilla max health. */
+    /** Reversible, temporary max-health modifier; no outfit is provided. */
     private static void syncAssassinStats(ServerPlayer p,boolean enabled){
         AttributeInstance hp=p.getAttribute(Attributes.MAX_HEALTH);
         if(hp!=null){
@@ -127,49 +123,6 @@ public final class CharacterEngine {
         }
     }
 
-    private static void grantCostume(ServerPlayer p,CharacterKind kind){
-        String key=COSTUME+kind.id;
-        if(p.getTags().contains(key))return;
-        p.addTag(key);
-        ItemStack outfit=new ItemStack(Items.LEATHER_CHESTPLATE);
-        outfit.set(DataComponents.DYED_COLOR,new DyedItemColor(kind.outfitColor));
-        outfit.set(DataComponents.CUSTOM_NAME,Component.literal("Áo nhân vật: "+kind.title));
-        if(!p.getInventory().add(outfit))p.drop(outfit,false);
-        message(p,"§bĐã nhận áo ngoại hình của "+kind.title+
-                " trong túi đồ (tự mặc nếu thích; không thay giáp hiện tại).");
-    }
-    public static boolean choose(ServerPlayer p,CharacterKind choice){
-        if(choice==null||!p.isAlive()||p.isSpectator())return false;
-        CharacterKind old=selected(p);
-        if(choice==CharacterKind.ASSASSIN&&!assassinUnlocked(p)){
-            message(p,"§cCần Hidden Gem – toandaden để mở khóa nhân vật này.");
-            return false;
-        }
-        if(old==choice){
-            message(p,"§eBạn đang chơi nhân vật này.");
-            return false;
-        }
-        if(old!=null&&changeSecondsLeft(p)>0){
-            message(p,"§eĐổi nhân vật sau "+changeSecondsLeft(p)+" giây.");
-            return false;
-        }
-        for(String tag:new ArrayList<>(p.getTags()))
-            if(tag.startsWith(SELECTED))p.removeTag(tag);
-        p.addTag(SELECTED+choice.id);
-        syncAssassinStats(p,choice==CharacterKind.ASSASSIN);
-        // Switching never resets an existing skill cooldown.
-        long now=p.level().getGameTime();
-        CHANGE_UNTIL.put(p.getUUID(),now+CHANGE_LOCK);
-        if(old!=null)CAST_UNTIL.put(p.getUUID(),
-                Math.max(CAST_UNTIL.getOrDefault(p.getUUID(),0L),now+80));
-        grantCostume(p,choice);
-        message(p,"§aĐã chọn "+choice.title+"."+
-                (choice==CharacterKind.ASSASSIN
-                    ?" SON tự động chặn 1 đòn khi hết hồi chiêu."
-                    :" Phím R: "+choice.skillName+"."));
-        sendState(p);
-        return true;
-    }
     private static List<Monster> monsters(ServerPlayer p,int radius){
         return p.level().getEntitiesOfClass(Monster.class,
                 new AABB(p.blockPosition()).inflate(radius),Monster::isAlive);
@@ -177,20 +130,20 @@ public final class CharacterEngine {
     public static void cast(ServerPlayer p){
         CharacterKind kind=selected(p);
         if(kind==null){
-            message(p,"§eNhấn C để chọn một nhân vật trước.");
+            message(p,"§eHãy dùng Hidden Gem – toandaden để nhận nhân vật.");
             return;
         }
         if(!p.isAlive()||p.isSpectator())return;
+        if(kind==CharacterKind.ASSASSIN){
+            p.displayClientMessage(Component.literal("§eSON là nội tại tự động, không cần nhấn phím."),true);
+            return;
+        }
         if(secondsLeft(p)>0){
             p.displayClientMessage(Component.literal("§eHồi chiêu: "+secondsLeft(p)+"s"),true);
             return;
         }
         ServerLevel level=p.level();
         List<Monster> targets;
-        if(kind==CharacterKind.ASSASSIN){
-            p.displayClientMessage(Component.literal("§eSON là nội tại tự động, không cần nhấn phím."),true);
-            return;
-        }
         switch(kind){
             case ASSASSIN -> { return; }
             case WIND -> {
@@ -272,12 +225,9 @@ public final class CharacterEngine {
     public static void onAction(ServerPlayer player,String action){
         if(action==null||action.length()>36)return;
         if(action.equals("cast"))cast(player);
-        else if(action.startsWith("select:"))
-            choose(player,CharacterKind.byId(action.substring("select:".length())));
         sendState(player);
     }
     public static void clearRuntime(ServerPlayer p){
         CAST_UNTIL.remove(p.getUUID());
-        CHANGE_UNTIL.remove(p.getUUID());
     }
 }
