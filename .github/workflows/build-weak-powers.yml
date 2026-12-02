@@ -1,4 +1,4 @@
-name: Build Character Styles for Minecraft 1.21.11
+name: Build Hidden Gem SON for Minecraft 1.21.11
 
 on:
   push:
@@ -49,37 +49,41 @@ jobs:
         run: bash scripts/smoke_test_server.sh
 
       - name: Check JAR content
-        run: python3 scripts/security_check.py jar build/libs/character-styles-0.3.2.jar
+        run: python3 scripts/security_check.py jar build/libs/character-styles-0.4.0.jar
 
-      - name: Verify custom Hidden Gem PNG bundled in Minecraft JAR
+      - name: Verify SON Gem items and resources bundled in JAR
         run: |
           python3 - <<'PY'
           import json, zipfile
-          path = "build/libs/character-styles-0.3.2.jar"
-          tex = "assets/characterstyles/textures/item/hidden_gem_toandaden.png"
+          path = "build/libs/character-styles-0.4.0.jar"
+          tex = "assets/characterstyles/textures/item/hidden_gem_son.png"
           with zipfile.ZipFile(path) as jar:
               assert tex in jar.namelist(), "Missing actual Hidden Gem texture in compiled mod"
               data = jar.read(tex)
               assert data[:8].hex() == "89504e470d0a1a0a", "Invalid PNG signature"
               assert (int.from_bytes(data[16:20],"big"), int.from_bytes(data[20:24],"big")) == (64,64)
-              model = json.loads(jar.read("assets/characterstyles/models/item/hidden_gem_toandaden.json"))
-              assert model["textures"]["layer0"] == "characterstyles:item/hidden_gem_toandaden"
+              model = json.loads(jar.read("assets/characterstyles/models/item/hidden_gem_son.json"))
+              assert model["textures"]["layer0"] == "characterstyles:item/hidden_gem_son"
               assert "vn/characterstyles/client/CharacterScreen.class" not in jar.namelist(), "Old character selection screen still bundled"
+              assert "vn/characterstyles/SonEngine.class" in jar.namelist(), "SON combat mechanics missing"
+              assert "vn/characterstyles/CharacterEngine.class" not in jar.namelist()
+              assert "vn/characterstyles/CharacterKind.class" not in jar.namelist()
+              assert "vn/characterstyles/mixin/EnchantmentMenuMixin.class" not in jar.namelist()
           print("Verified 64x64 original Hidden Gem texture is bundled and referenced in JAR")
           PY
 
       - name: Prepare SHA-256 checksum
         run: |
           mkdir -p dist
-          cp build/libs/character-styles-0.3.2.jar dist/
+          cp build/libs/character-styles-0.4.0.jar dist/
           cd dist
-          sha256sum character-styles-0.3.2.jar > SHA256SUMS.txt
+          sha256sum character-styles-0.4.0.jar > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
 
       - name: Publish verified JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Character-Styles-0.3.2-Fabric-1.21.11
+          name: Hidden-Gem-SON-0.4.0-Fabric-1.21.11
           path: dist/*
           retention-days: 30
           if-no-files-found: error
@@ -96,7 +100,7 @@ jobs:
       - name: Download verified build
         uses: actions/download-artifact@v4
         with:
-          name: Character-Styles-0.3.2-Fabric-1.21.11
+          name: Hidden-Gem-SON-0.4.0-Fabric-1.21.11
           path: dist
 
       - name: Recheck checksum
@@ -105,4 +109,4 @@ jobs:
       - name: Attest JAR provenance
         uses: actions/attest@v4
         with:
-          subject-path: dist/character-styles-0.3.2.jar
+          subject-path: dist/character-styles-0.4.0.jar

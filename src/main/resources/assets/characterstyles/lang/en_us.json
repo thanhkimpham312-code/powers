@@ -1,8 +1,9 @@
 {
-  "key.category.characterstyles.controls": "Character Styles",
-  "key.characterstyles.cast": "Use Character Skill (R)",
-  "item.characterstyles.hidden_gem_toandaden": "Hidden Gem - toandaden",
-  "tooltip.characterstyles.hidden_gem_toandaden.1": "Right-click to become toandaden the Assassin. No character menu.",
-  "tooltip.characterstyles.hidden_gem_toandaden.2": "One-time unlock, persistent character. No costume needed.",
-  "tooltip.characterstyles.hidden_gem_toandaden.3": "SON automatically blocks one enemy hit, then cools down for 30 seconds."
+  "key.category.characterstyles.controls": "Hidden Gem",
+  "key.characterstyles.cast": "Use SON / SONHUB (1)",
+  "item.characterstyles.hidden_gem_son": "Hidden Gem - SON",
+  "item.characterstyles.hidden_gem_toandaden": "Hidden Gem - SON",
+  "tooltip.characterstyles.hidden_gem_son.first": "First gem: unlock SON; press 1 to target enemy ahead.",
+  "tooltip.characterstyles.hidden_gem_son.second": "Second gem: unlock SONHUB domain, radius 20 for 20 seconds.",
+  "tooltip.characterstyles.hidden_gem_son.use": "Right-click to upgrade. No character, costume or menu."
 }

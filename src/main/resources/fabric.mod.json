@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "characterstyles",
   "version": "${version}",
-  "name": "Character Styles — Nhân Vật Và Kỹ Năng",
-  "description": "Hidden Gem directly equips toandaden Assassin; passive SON blocks one enemy hit every 30s. No character menu or costume.",
+  "name": "Hidden Gem – SON & SONHUB",
+  "description": "First Gem unlocks SON (red-glowing targeted one-hit nullification); second Gem unlocks SONHUB 20-block/20-second domain. No characters.",
   "authors": [
     "Character Styles Project"
   ],
@@ -22,8 +22,5 @@
     "minecraft": "1.21.11",
     "java": ">=21",
     "fabric-api": "*"
-  },
-  "mixins": [
-    "characterstyles.mixins.json"
-  ]
+  }
 }
