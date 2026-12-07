@@ -1,0 +1,29 @@
+name: Build Ma Xo Ma Ga JAR
+on:
+  push:
+    branches: ['ma-xo-ma-ga-1.21.11']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack mod sources
+        run: tar -xJf mod-source.tar.xz
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build mod
+        run: gradle --no-daemon clean build
+      - name: Upload playable JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: ma-xo-ma-ga-fabric-1.21.11
+          path: build/libs/ma-xo-ma-ga-1.0.0.jar
+          if-no-files-found: error
